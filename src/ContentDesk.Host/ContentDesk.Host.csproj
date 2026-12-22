@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>contentdesk-host-3e7a9b10-5c2d-4f1a-8e3b-7d9a1c4f6e22</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.StackExchange.Redis.DistributedCaching" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ContentDesk.ServiceDefaults\ContentDesk.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\Common\Modules.Common.API\Modules.Common.API.csproj" />
+    <ProjectReference Include="..\Common\Modules.Common.Application\Modules.Common.Application.csproj" />
+    <ProjectReference Include="..\Common\Modules.Common.Infrastructure\Modules.Common.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\IdentityAccess\Modules.IdentityAccess.Infrastructure\Modules.IdentityAccess.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Workspace\Modules.Workspace.Infrastructure\Modules.Workspace.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\ContentCatalog\Modules.ContentCatalog.Infrastructure\Modules.ContentCatalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\LocalizationAi\Modules.LocalizationAi.Infrastructure\Modules.LocalizationAi.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Delivery\Modules.Delivery.Infrastructure\Modules.Delivery.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\ActivityAudit\Modules.ActivityAudit.Infrastructure\Modules.ActivityAudit.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\SystemOperations\Modules.SystemOperations.Infrastructure\Modules.SystemOperations.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

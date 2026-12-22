@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "src/ContentDesk.AppHost/ContentDesk.AppHost.csproj"
+  }
+}

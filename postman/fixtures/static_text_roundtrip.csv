@@ -1,0 +1,3 @@
+Key,en_US,de_DE,fr_FR
+wizard.inertia.coupling_note,"Compute shaft coupling factor λ = 2π · {inertia} before commissioning.","Wellenkupplungsfaktor λ = 2π · {inertia} vor Inbetriebnahme berechnen.","Calculer le facteur d'accouplement λ = 2π · {inertia} avant mise en service."
+wizard.header.primary_cta,"Commission Drive {driveModel} ({count} axes)","Antrieb {driveModel} jetzt starten ({count} Achsen)","Mettre en service le variateur {driveModel} ({count} axes)"

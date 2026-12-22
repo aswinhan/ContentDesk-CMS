@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContentDesk CMS — Interactive Pictorial Architecture Explorer (v2)</title>
+
+  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --canvas: #F0F2F4;
+      --surface: #FFFFFF;
+      --subtle: #F4F5F7;
+      --hover: #EAECEF;
+      --border: #E6E8EC;
+      --border-strong: #D0D5DD;
+      --text: #14171A;
+      --secondary: #5B6370;
+      --muted: #87909E;
+      --chip-bg: #1A1D21;
+      --chip-text: #FFFFFF;
+      --red: #E0000D;
+      --red-hover: #C2000B;
+      --red-soft: #FDECEF;
+      --red-text: #B8000A;
+      --mint-bg: #DCF1EC;
+      --mint-text: #0F766E;
+      --sky-bg: #E1E9FB;
+      --sky-text: #2B59C3;
+      --peach-bg: #FBE5DA;
+      --peach-text: #C25632;
+      --cream-bg: #F9EECA;
+      --cream-text: #A16207;
+      --dot: rgba(20, 23, 26, 0.085);
+      --shadow-bar: 0 2px 12px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-card: 0 8px 28px rgba(16, 24, 40, 0.07), 0 1px 3px rgba(16, 24, 40, 0.04);
+    }
+
+    html[data-theme="dark"] {
+      --canvas: #131518;
+      --surface: #1B1E23;
+      --subtle: #23272F;
+      --hover: #2B303A;
+      --border: #2A2F38;
+      --border-strong: #3A414E;
+      --text: #E6EAF0;
+      --secondary: #9CA4B2;
+      --muted: #6E7785;
+      --chip-bg: #E6EAF0;
+      --chip-text: #14171A;
+      --red: #E52B36;
+      --red-hover: #F2444F;
+      --red-soft: #331A1D;
+      --red-text: #FF8A91;
+      --mint-bg: #172725;
+      --mint-text: #6CE5D5;
+      --sky-bg: #192233;
+      --sky-text: #94B9FA;
+      --peach-bg: #2A1F1C;
+      --peach-text: #F7B494;
+      --cream-bg: #282317;
+      --cream-text: #F5CE6E;
+      --dot: rgba(230, 234, 240, 0.065);
+      --shadow-bar: 0 4px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      background-color: var(--canvas);
+      color: var(--text);
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      padding: 10px 12px 12px 12px;
+      gap: 8px;
+    }
+
+    .floating-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-bar);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .pill-nav {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      box-shadow: var(--shadow-bar);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .pill-nav::-webkit-scrollbar { display: none; }
+
+    .nav-pill {
+      color: var(--secondary);
+      background: transparent;
+      border-radius: 9999px;
+      white-space: nowrap;
+      transition: all 0.16s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .nav-pill:hover {
+      background: var(--subtle);
+      color: var(--text);
+    }
+    .nav-pill.active {
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      font-weight: 700;
+    }
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--red);
+      display: none;
+      flex-shrink: 0;
+    }
+    .nav-pill.active .nav-dot { display: inline-block; }
+
+    .btn-soft {
+      background: var(--subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-soft:hover { background: var(--hover); }
+    .btn-soft:active { transform: scale(0.97); }
+
+    .btn-abb {
+      background: var(--red);
+      color: #FFFFFF;
+      border: 1px solid transparent;
+      border-radius: 9999px;
+      box-shadow: 0 4px 14px rgba(224, 0, 13, 0.22);
+      transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    .btn-abb:hover {
+      background: var(--red-hover);
+      box-shadow: 0 6px 18px rgba(224, 0, 13, 0.30);
+    }
+    .btn-abb:active { transform: scale(0.97); }
+
+    .seg-track {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .seg-btn {
+      border-radius: 9999px;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg-btn.active {
+      background: var(--chip-bg);
+      color: var(--chip-text);
+    }
+
+    .workspace-area {
+      flex: 1;
+      display: flex;
+      gap: 10px;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Single-Diagram Interactive Viewport */
+    .viewport-card {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background-color: var(--canvas);
+      background-image: radial-gradient(var(--dot) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .viewport-card.dragging { cursor: grabbing; }
+
+    .svg-transform {
+      transform-origin: center center;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-transform svg {
+      display: block;
+      width: 1560px;
+      height: 760px;
+    }
+
+    /* All 9 Diagrams Scrollable Blueprint Grid */
+    .grid-viewport {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background-color: var(--canvas);
+      padding: 18px;
+    }
+    .grid-viewport::-webkit-scrollbar { width: 8px; }
+    .grid-viewport::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+
+    .blueprint-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .blueprint-card:hover {
+      border-color: var(--border-strong);
+    }
+    .blueprint-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Interactive SVG Node — ALWAYS 100% OPACITY, ZERO DIMMING */
+    .wf-node {
+      cursor: pointer;
+    }
+    .wf-node:hover .node-card-bg {
+      filter: brightness(0.98);
+    }
+    .wf-node .node-select-ring {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .wf-node.selected .node-select-ring {
+      opacity: 1;
+    }
+
+    /* Right-Side Node Details Inspector */
+    .inspector-drawer {
+      width: 364px;
+      max-width: 92vw;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .inspector-drawer.closed { display: none; }
+
+    .inspector-scroll {
+      overflow-y: auto;
+      padding: 16px;
+      flex: 1;
+    }
+    .inspector-scroll::-webkit-scrollbar { width: 6px; }
+    .inspector-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 12px 30px rgba(16, 24, 40, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 960px) {
+      .inspector-drawer {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        bottom: 8px;
+        z-index: 40;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. COMPACT FLOATING TOP TOOLBAR -->
+    <header class="floating-panel px-3.5 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: var(--red);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold leading-tight truncate">ContentDesk CMS</div>
+          <div class="text-[11px] font-medium leading-tight truncate" style="color: var(--muted);">Visual Architecture Explorer (v2 · Full Color · Zero Overlap)</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- View Mode Switcher: Single View | All 9 Grid -->
+        <div class="seg-track" role="group" aria-label="View Mode">
+          <button id="mode-single" type="button" class="seg-btn active">Single View</button>
+          <button id="mode-grid" type="button" class="seg-btn">All 9 Grid</button>
+        </div>
+
+        <!-- Flow Animation Toggle -->
+        <button id="flow-toggle" type="button" class="btn-soft px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Toggle directional flow dots">
+          <span id="flow-dot" class="w-2 h-2 rounded-full" style="background: var(--red);"></span>
+          <span id="flow-label">Flow: On</span>
+        </button>
+
+        <!-- Zoom Controls (hidden in All 9 Grid mode) -->
+        <div id="zoom-group" class="flex items-center rounded-full p-0.5" style="background: var(--subtle); border: 1px solid var(--border);">
+          <button id="zoom-out" type="button" class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold cursor-pointer hover:opacity-75" title="Zoom Out">−</button>
+          <button id="zoom-pct" type="button" class="px-2 h-7 text-xs font-semibold tabular-nums cursor-pointer hover:opacity-75" title="Reset 100%">100%</button>
+          <button id="zoom-in" type="button" class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold cursor-pointer hover:opacity-75" title="Zoom In">+</button>
+          <button id="zoom-fit" type="button" class="px-2.5 h-7 rounded-full text-xs font-semibold cursor-pointer hover:opacity-75" style="border-left: 1px solid var(--border);" title="Fit Diagram">Fit</button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" type="button" class="btn-soft px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Toggle Light / Soft Dark Theme">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label">Soft Dark</span>
+        </button>
+
+        <!-- Export Clean .SVG -->
+        <button id="export-svg" type="button" class="btn-soft px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Export .SVG</span>
+        </button>
+
+        <!-- Export 4K PNG -->
+        <button id="export-png" type="button" class="btn-abb px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          <span id="export-png-label">4K PNG</span>
+        </button>
+
+        <!-- Download All 9 (.svg) -->
+        <button id="download-all" type="button" class="btn-soft px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Download all 9 resolved-hex SVGs">
+          <span>All 9 (.svg)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. HORIZONTAL PILL NAVIGATION BAR (ALL 9 DIAGRAMS) -->
+    <nav id="tab-bar" class="pill-nav px-2 py-1.5 flex items-center gap-1" aria-label="Architecture Views"></nav>
+
+    <!-- 3. MAIN WORKSPACE: SINGLE CANVAS OR ALL-9 GRID + RIGHT INSPECTOR DRAWER -->
+    <div class="workspace-area">
+      <!-- Single-Diagram Interactive Canvas -->
+      <main id="viewport" class="viewport-card">
+        <!-- Legend Pill -->
+        <div class="hidden md:flex absolute top-3 right-3 z-20 items-center gap-3 px-3.5 py-1.5 rounded-full text-[11px] font-semibold"
+             style="background: var(--surface); border: 1px solid var(--border); color: var(--secondary); box-shadow: var(--shadow-bar);">
+          <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block rounded" style="background: #64748B;"></span>Sync</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block border-t-2 border-dashed" style="border-color: var(--peach-text);"></span>Async</span>
+          <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block rounded" style="background: var(--red);"></span>Security / Retry</span>
+          <span class="text-[10px] pl-2" style="color: var(--muted); border-left: 1px solid var(--border);">Click any node for technical details</span>
+        </div>
+
+        <div id="svg-transform" class="svg-transform">
+          <div id="svg-mount"></div>
+        </div>
+      </main>
+
+      <!-- All 9 Diagrams Scrollable Blueprint Grid -->
+      <section id="grid-viewport" class="grid-viewport hidden" aria-label="All 9 Diagrams Blueprint">
+        <div id="grid-mount" class="max-w-[1620px] mx-auto space-y-6"></div>
+      </section>
+
+      <!-- Right-Side Node Details Inspector (Progressive Disclosure — ZERO Dimming) -->
+      <aside id="inspector-drawer" class="inspector-drawer closed" aria-label="Node Details Inspector">
+        <div class="px-4 py-3 flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--border);">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="insp-icon-box" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"></div>
+            <div class="min-w-0">
+              <div id="insp-badge" class="text-[10px] font-bold uppercase tracking-wider truncate"></div>
+              <div id="insp-title" class="text-sm font-extrabold truncate">Node Title</div>
+            </div>
+          </div>
+          <button id="insp-close" type="button" class="w-7 h-7 rounded-full flex items-center justify-center text-base font-bold cursor-pointer"
+                  style="background: var(--subtle); color: var(--secondary);" aria-label="Close inspector">×</button>
+        </div>
+        <div id="insp-body" class="inspector-scroll space-y-4 text-xs"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SOFT INDUSTRIAL CLARITY (v2) RESOLVED HEX PALETTES
+      // =========================================================================
+      const PALETTES = {
+        light: {
+          canvas: '#F0F2F4',
+          surface: '#FFFFFF',
+          subtle: '#F4F5F7',
+          border: '#E6E8EC',
+          borderStrong: '#CBD2DC',
+          text: '#14171A',
+          secondary: '#5B6370',
+          muted: '#87909E',
+          red: '#E0000D',
+          swimBg: 'rgba(255, 255, 255, 0.55)',
+          lineSync: '#64748B',
+          lineAsync: '#C25632',
+          lineMint: '#0F766E',
+          lineSky: '#2B59C3',
+          lineRed: '#E0000D',
+          cats: {
+            sky:     { bg: '#E1E9FB', border: '#B6CCF5', accent: '#2B59C3', pillBg: '#FFFFFF' },
+            mint:    { bg: '#DCF1EC', border: '#A3D9CC', accent: '#0F766E', pillBg: '#FFFFFF' },
+            red:     { bg: '#FDECEF', border: '#F5B8BE', accent: '#E0000D', pillBg: '#FFFFFF' },
+            cream:   { bg: '#F9EECA', border: '#E5D088', accent: '#A16207', pillBg: '#FFFFFF' },
+            peach:   { bg: '#FBE5DA', border: '#EDBEA7', accent: '#C25632', pillBg: '#FFFFFF' },
+            neutral: { bg: '#FFFFFF', border: '#D0D5DD', accent: '#14171A', pillBg: '#F4F5F7' }
+          }
+        },
+        dark: {
+          canvas: '#131518',
+          surface: '#1B1E23',
+          subtle: '#23272F',
+          border: '#2A2F38',
+          borderStrong: '#3A414E',
+          text: '#E6EAF0',
+          secondary: '#9CA4B2',
+          muted: '#6E7785',
+          red: '#E52B36',
+          swimBg: 'rgba(27, 30, 35, 0.55)',
+          lineSync: '#9CA4B2',
+          lineAsync: '#F7B494',
+          lineMint: '#6CE5D5',
+          lineSky: '#94B9FA',
+          lineRed: '#E52B36',
+          cats: {
+            sky:     { bg: '#192233', border: '#2A3A59', accent: '#94B9FA', pillBg: '#222E44' },
+            mint:    { bg: '#172725', border: '#264540', accent: '#6CE5D5', pillBg: '#203633' },
+            red:     { bg: '#331A1D', border: '#5E282E', accent: '#FF8A91', pillBg: '#422024' },
+            cream:   { bg: '#282317', border: '#473C24', accent: '#F5CE6E', pillBg: '#352E1E' },
+            peach:   { bg: '#2A1F1C', border: '#4A332D', accent: '#F7B494', pillBg: '#382824' },
+            neutral: { bg: '#1B1E23', border: '#3A414E', accent: '#E6EAF0', pillBg: '#23272F' }
+          }
+        }
+      };
+
+      // =========================================================================
+      // 2. CRISP INLINE VECTOR ICONS (24x24 LUCIDE PATHS)
+      // =========================================================================
+      const ICONS = {
+        users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        server: '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>',
+        layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+        webhook: '<path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/>',
+        database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+        sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+        globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+        'hard-drive': '<line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>',
+        'file-code': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+        zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+        check: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+        alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+        folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+        branch: '<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+        sheet: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2"/><path d="M8 17h2"/><path d="M14 13h2"/><path d="M14 17h2"/>',
+        image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+        link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+        refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+        book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'
+      };
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Build crisp rounded orthogonal SVG path from explicit non-overlapping waypoints
+      function buildOrthogonalPath(pts, radius = 14) {
+        if (pts.length < 2) return '';
+        let d = `M ${pts[0][0]} ${pts[0][1]}`;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const prev = pts[i - 1];
+          const curr = pts[i];
+          const next = pts[i + 1];
+          const v1x = curr[0] - prev[0], v1y = curr[1] - prev[1];
+          const v2x = next[0] - curr[0], v2y = next[1] - curr[1];
+          const len1 = Math.hypot(v1x, v1y);
+          const len2 = Math.hypot(v2x, v2y);
+          const r = Math.min(radius, len1 / 2, len2 / 2);
+          const p1x = curr[0] - (v1x / len1) * r;
+          const p1y = curr[1] - (v1y / len1) * r;
+          const p2x = curr[0] + (v2x / len2) * r;
+          const p2y = curr[1] + (v2y / len2) * r;
+          d += ` L ${p1x.toFixed(1)} ${p1y.toFixed(1)} Q ${curr[0]} ${curr[1]} ${p2x.toFixed(1)} ${p2y.toFixed(1)}`;
+        }
+        const last = pts[pts.length - 1];
+        d += ` L ${last[0]} ${last[1]}`;
+        return d;
+      }
+
+      // =========================================================================
+      // 3. ALL 9 NON-OVERLAPPING PICTORIAL DIAGRAMS (viewBox="0 0 1560 760")
+      // =========================================================================
+      const VIEWS = [
+        // -----------------------------------------------------------------------
+        // VIEW 00 — SYSTEM OVERVIEW (5 CLEAN COLUMNS, ZERO OVERLAPS)
+        // -----------------------------------------------------------------------
+        {
+          id: '00-system-overview',
+          tab: '00 · System Overview',
+          title: 'ContentDesk CMS — End-to-End Pictorial Architecture',
+          swimlanes: [],
+          nodes: [
+            {
+              id: 'users', x: 40, y: 280, w: 210, h: 112, cat: 'sky', icon: 'users',
+              title: 'Corporate Users', sub: '6 Internal Roles', pill: '@in.abb.com Only',
+              plain: 'Internal ABB employees sign in using their @in.abb.com email and a dedicated platform password stored in SQL Server (zero external SSO).',
+              io: ['Company Email + Pass', 'In-Memory JWT + Cookie'],
+              tech: ['React 19 + Vite 8 + Tailwind v4', '6 Roles · 22 Live Permission Toggles', 'MSW Mock-First (VITE_USE_MOCKS)']
+            },
+            {
+              id: 'nginx', x: 310, y: 280, w: 215, h: 112, cat: 'neutral', icon: 'server',
+              title: 'Nginx / Ingress', sub: 'React 19 SPA + Proxy', pill: 'Same-Origin HTTPS',
+              plain: 'Serves the static React SPA and reverse-proxies /api/* on the exact same origin so SameSite=Strict refresh cookies transmit safely.',
+              io: ['HTTPS Browser Traffic', 'SPA + /api/v1/* Proxy'],
+              tech: ['SPA fallback → index.html', 'SameSite=Strict CSRF protection', 'Non-root Linux container']
+            },
+            {
+              id: 'monolith', x: 590, y: 280, w: 235, h: 112, cat: 'red', icon: 'layers',
+              title: '.NET 10 Monolith', sub: 'Custom CQRS · HybridCache', pill: '38 Projects · 7 Modules',
+              plain: 'Single modular monolith with 7 isolated modules, zero-license CQRS pipeline, Minimal APIs, HybridCache L1, and in-process background workers.',
+              io: ['/api/v1/* Commands', 'Result<T> + ProblemDetails'],
+              tech: ['Cross-module *.PublicApi only', 'HybridCache L1 (Redis L2 later)', 'Channel<Guid> + PeriodicTimer']
+            },
+            {
+              id: 'webhooks', x: 590, y: 520, w: 235, h: 112, cat: 'peach', icon: 'webhook',
+              title: 'HMAC Webhooks', sub: 'Channel<T> Async Dispatch', pill: 'SSRF Host Allowlist',
+              plain: 'Dispatches replay-resistant HMAC-SHA256 notifications asynchronously when aliases switch, hotfixes apply, or Excel imports finish.',
+              io: ['Domain Events', 'Signed HTTPS POST'],
+              tech: ['X-ContentDesk-Signature (t, v1)', 'Admin host allowlist + DNS check', 'AllowAutoRedirect = false']
+            },
+            {
+              id: 'sql', x: 930, y: 90, w: 235, h: 112, cat: 'mint', icon: 'database',
+              title: 'SQL Server 2025', sub: 'ContentDeskDb · Compat 170', pill: '7 Schemas · Inline SVGs',
+              plain: 'Single authoritative database storing StaticText, sanitized SVG XML, SHA-256 audit chain, and Data Protection keys across 7 schemas.',
+              io: ['EF Core 10 Queries', 'Atomic Data Store'],
+              tech: ['RCSI + ADR + Optimized Locking', 'Native JSON columns · NVARCHAR(MAX)', '7 independent migration tables']
+            },
+            {
+              id: 'ai', x: 930, y: 280, w: 235, h: 112, cat: 'cream', icon: 'sparkles',
+              title: 'Central AI Provider', sub: 'Azure OpenAI / Ollama Dev', pill: 'Admin-Locked Single',
+              plain: 'One centrally configured AI provider translating masked StaticText batches only—never SVGs, and never auto-published.',
+              io: ['Masked ⟦Tn⟧ Batches', 'Drafts + Confidence'],
+              tech: ['Microsoft.Extensions.AI (IChatClient)', 'No user model dropdown', '1 auto-repair retry @ Temp=0']
+            },
+            {
+              id: 'apps', x: 930, y: 520, w: 235, h: 112, cat: 'sky', icon: 'globe',
+              title: 'Consuming Apps', sub: 'Live Alias REST API', pill: 'Zelda · GoSelect · Servo',
+              plain: 'Internal products fetch live localized text and SVGs via the stable production alias endpoint with automatic en-US fallback.',
+              io: ['Bearer Token + ETag', 'JSON + SVG URLs'],
+              tech: ['GET .../env/production/containers/{slug}', '?format=detailed|flat · ETag 304', 'Zero redeploy on alias swap']
+            },
+            {
+              id: 'backup', x: 1250, y: 90, w: 240, h: 112, cat: 'mint', icon: 'hard-drive',
+              title: 'ZSTD .bak Vault', sub: 'Shared /var/backups Mount', pill: 'Daily / Weekly ZSTD',
+              plain: 'Dedicated persistent volume storing compressed SQL Server 2025 ZSTD backups—capturing text, inline SVGs, RBAC, and audit logs atomically.',
+              io: ['SQL Server Backup', 'Compressed .bak Files'],
+              tech: ['ALGORITHM=ZSTD, LEVEL=LOW', 'sp_getapplock multi-replica safety', 'Auto-pruned by RetentionCount']
+            },
+            {
+              id: 'apim', x: 1250, y: 520, w: 240, h: 112, cat: 'neutral', icon: 'file-code',
+              title: 'Azure APIM', sub: 'OpenAPI 3.0 Gateway', pill: 'OAS 3.0.3 · ETag 304',
+              plain: 'Exposes clean OpenAPI 3.0.3 specifications for enterprise API discovery, rate limiting, and governance.',
+              io: ['OpenAPI 3.0 Spec', 'Governed API Surface'],
+              tech: ['OpenApiVersionRewriteMiddleware', 'RemoveJsonPatchContentTypeFilter']
+            }
+          ],
+          edges: [
+            { pts: [[250, 336], [310, 336]], type: 'sync', label: 'HTTPS', lx: 280, ly: 320 },
+            { pts: [[525, 336], [590, 336]], type: 'sync', label: '/api/v1/*', lx: 557, ly: 320 },
+            { pts: [[825, 306], [878, 306], [878, 146], [930, 146]], type: 'sync', label: 'EF Core 10', lx: 878, ly: 218 },
+            { pts: [[825, 336], [930, 336]], type: 'async', label: 'Masked ⟦Tn⟧', lx: 878, ly: 320 },
+            { pts: [[825, 366], [878, 366], [878, 552], [930, 552]], type: 'sync', label: 'Alias GET', lx: 878, ly: 454 },
+            { pts: [[707, 392], [707, 520]], type: 'async', label: 'Channel<T>', lx: 707, ly: 456 },
+            { pts: [[825, 588], [930, 588]], type: 'async', label: 'HMAC POST', lx: 878, ly: 608 },
+            { pts: [[1165, 146], [1250, 146]], type: 'mint', dashed: true, label: 'ZSTD .bak', lx: 1207, ly: 130 },
+            { pts: [[1165, 576], [1250, 576]], type: 'sky', label: 'OpenAPI 3.0', lx: 1207, ly: 560 }
+          ]
+        },
+
+        // -----------------------------------------------------------------------
+        // VIEW 01 — 00 · COMMON & CQRS PIPELINE (CLEAN S-SNAKE + FAILURE SINK)
+        // -----------------------------------------------------------------------
+        {
+          id: '01-common-cqrs',
+          tab: '01 · Common & CQRS',
+          title: '00 · Common Foundation & Custom CQRS Conveyor Pipeline',
+          swimlanes: [],
+          nodes: [
+            { id: 'c1', x: 40, y: 120, w: 230, h: 110, cat: 'sky', icon: 'globe', title: 'HTTP Request', sub: 'React SPA / Bearer API', pill: '@in.abb.com / Bearer', plain: 'Incoming HTTP request carrying a CorrelationId and either an in-memory JWT or scoped Bearer API token.', io: ['HTTP Payload', 'Typed Route Match'], tech: ['CorrelationIdMiddleware', 'Same-origin /api/v1/*'] },
+            { id: 'c2', x: 340, y: 120, w: 230, h: 110, cat: 'cream', icon: 'file-code', title: 'Minimal API', sub: 'Auto-Discovered Slice', pill: 'IEndpoint /api/v1', plain: 'Thin Minimal API endpoint binds the strongly typed Request DTO and forwards it to ISender.', io: ['Request DTO', 'ICommand / IQuery'], tech: ['Modules.Common.API', 'Zero MVC Controllers'] },
+            { id: 'c3', x: 640, y: 120, w: 230, h: 110, cat: 'red', icon: 'zap', title: 'Custom ISender', sub: 'In-Process CQRS', pill: 'Zero MediatR License', plain: 'Lightweight ~100-line internal dispatcher executing ordered pipeline decorators with zero third-party licensing risk.', io: ['ICommand<T>', 'Decorator Chain'], tech: ['Modules.Common.Application', 'Sealed handlers enforced'] },
+            { id: 'c4', x: 940, y: 120, w: 230, h: 110, cat: 'neutral', icon: 'clock', title: 'Logging & Timing', sub: 'Decorator 1 · Telemetry', pill: 'TraceId · Stopwatch', plain: 'Records structured logs, slow-handler warnings, and OpenTelemetry trace spans while redacting secrets.', io: ['Start Timestamp', 'OTel Trace Span'], tech: ['Stopwatch.GetTimestamp()', 'ContentDesk.ServiceDefaults'] },
+            { id: 'c5', x: 1240, y: 120, w: 230, h: 110, cat: 'red', icon: 'shield', title: 'ScopeAuth Guard', sub: 'Decorator 2 · O(1) Auth', pill: 'Layer 1+2 HybridCache', plain: 'Verifies Layer 1 Role Permissions and Layer 2 Project/Env/Container/Locale scope before any business logic runs.', io: ['User Scope', 'Allow or 403 Denied'], tech: ['FrozenSet<string> in HybridCache', 'Short-circuits 403 immediately'] },
+
+            { id: 'c6', x: 1240, y: 360, w: 230, h: 110, cat: 'peach', icon: 'filter', title: 'FluentValidation', sub: 'Decorator 3 · Rules', pill: 'Cross-Entity Rules', plain: 'Checks mandatory en-US, unique names, and mandatory reasons—returning Result.Failure without throwing exceptions.', io: ['Command DTO', 'Pass or Validation Error'], tech: ['ValidationBehavior', 'Zero exception unwinding'] },
+            { id: 'c7', x: 940, y: 360, w: 230, h: 110, cat: 'red', icon: 'layers', title: 'Sealed Handler', sub: 'Vertical Slice Logic', pill: 'Primary Ctor · CQRS', plain: 'Executes domain rules inside one EF transaction, computes Before/After diffs, and returns Result<TResponse>.', io: ['Validated Command', 'Result<TResponse>'], tech: ['Sealed class for JIT devirt', 'CancellationToken end-to-end'] },
+            { id: 'c8', x: 640, y: 360, w: 230, h: 110, cat: 'mint', icon: 'database', title: 'SQL / *.PublicApi', sub: 'Isolated Module Data', pill: 'Schema Isolated', plain: 'Reads/writes strictly to the module’s own SQL schema and calls other modules solely through *.PublicApi contracts.', io: ['EF Core 10 Tx', 'HybridCache Evict'], tech: ['NetArchTest enforced', '7 separate migration tables'] },
+            { id: 'c9', x: 340, y: 360, w: 230, h: 110, cat: 'sky', icon: 'check', title: 'Result<T>.Match', sub: 'Explicit DTO Mapping', pill: 'Typed DTO · 200/202', plain: 'Maps success cleanly to explicit typed JSON responses—never untyped ApiResponse<object> wrappers.', io: ['Result<T>', 'HTTP Status + JSON'], tech: ['Exact Zod v4 frontend mirror', '200 OK / 201 / 202 Accepted'] },
+            { id: 'c10', x: 40, y: 360, w: 230, h: 110, cat: 'mint', icon: 'globe', title: 'Client Response', sub: 'React 19 / Consumer', pill: 'JSON + ETag', plain: 'Delivers fast, cache-friendly JSON responses with ETag headers to the React SPA or consuming apps.', io: ['200 / 304 Response', 'UI / Cache Update'], tech: ['TanStack Query cache sync', 'OpenAPI 3.0.3 compliant'] },
+
+            { id: 'c11', x: 940, y: 585, w: 290, h: 110, cat: 'red', icon: 'alert', title: 'RFC 7807 ProblemDetails', sub: 'Typed Error Short-Circuit', pill: '400 / 403 / 404 / 409', plain: 'Expected failures (Validation, Forbidden, NotFound, Conflict) short-circuit cleanly into standard RFC 7807 JSON without throwing exceptions.', io: ['Result.Failure(Error)', 'RFC 7807 JSON'], tech: ['CustomResults.Problem', 'Zero stack-unwinding overhead'] }
+          ],
+          edges: [
+            { pts: [[270, 175], [340, 175]], type: 'sync' },
+            { pts: [[570, 175], [640, 175]], type: 'sync' },
+            { pts: [[870, 175], [940, 175]], type: 'sync' },
+            { pts: [[1170, 175], [1240, 175]], type: 'sync' },
+            { pts: [[1355, 230], [1355, 360]], type: 'sync', label: 'Allowed', lx: 1355, ly: 295 },
+            { pts: [[1240, 415], [1170, 415]], type: 'sync' },
+            { pts: [[940, 415], [870, 415]], type: 'sync' },
+            { pts: [[640, 415], [570, 415]], type: 'sync' },
+            { pts: [[340, 415], [270, 415]], type: 'sync' },
+            { pts: [[1355, 470], [1355, 622], [1230, 622]], type: 'red', label: 'Validation Error', lx: 1355, ly: 540 },
+            { pts: [[1470, 175], [1518, 175], [1518, 658], [1230, 658]], type: 'red', dashed: true, label: '403 Denied', lx: 1442, ly: 658 }
+          ]
+        },
+
+        // -----------------------------------------------------------------------
+        // VIEW 02 — 01 · IDENTITYACCESS (2 CLEAN HORIZONTAL SWIMLANES)
+        // -----------------------------------------------------------------------
+        {
+          id: '02-identity-access',
+          tab: '02 · IdentityAccess',
+          title: '01 · IdentityAccess ([identity]) — Auth, Rotating Cookies & 2-Layer RBAC',
+          swimlanes: [
+            { x: 26, y: 78, w: 1508, h: 224, label: 'A. INTERNAL LOGIN, ROTATING COOKIE & TWO-LAYER RBAC' },
+            { x: 26, y: 382, w: 1508, h: 224, label: 'B. SELF-SIGN-UP DEFAULT & STOLEN TOKEN REPLAY KILL-SWITCH' }
+          ],
+          nodes: [
+            { id: 'id1', x: 50, y: 124, w: 225, h: 110, cat: 'sky', icon: 'users', title: 'Huddle Login', sub: 'Internal Corporate Auth', pill: '@in.abb.com · No SSO', plain: 'Clean corporate login using company email + dedicated platform password. Zero Google, GitHub, or Microsoft SSO buttons.', io: ['Email + Password', 'POST /auth/signin'], tech: ['AllowedEmailDomains table', 'Admin-assisted temp reset'] },
+            { id: 'id2', x: 340, y: 124, w: 225, h: 110, cat: 'neutral', icon: 'lock', title: 'Domain & Hash Check', sub: 'Progressive Lockout', pill: 'Argon2id · Lockout', plain: 'Validates @in.abb.com domain, verifies hashed password, and enforces progressive lockout on repeated failures.', io: ['Credentials', 'Verified Account'], tech: ['[identity].[UserAccounts]', 'Accounts deactivate, never delete'] },
+            { id: 'id3', x: 630, y: 124, w: 225, h: 110, cat: 'mint', icon: 'key', title: 'JWT + Cookie Pair', sub: 'XSS & CSRF Protected', pill: 'Memory JWT · HttpOnly', plain: 'Issues a ~15m JWT held strictly in React memory plus a rotating HttpOnly; Secure; SameSite=Strict refresh cookie.', io: ['Auth Success', 'JWT + Refresh Cookie'], tech: ['[identity].[RefreshTokens]', 'SHA-256 TokenHash BINARY(32)'] },
+            { id: 'id4', x: 920, y: 124, w: 225, h: 110, cat: 'red', icon: 'shield', title: 'Two-Layer RBAC', sub: 'WHAT + WHERE Scope', pill: '6 Roles · 22 Toggles', plain: 'Layer 1 compiles Role + Overrides into HybridCache FrozenSet; Layer 2 enforces Project › Env › Container › Locale isolation.', io: ['User Principal', 'O(1) Scope Check'], tech: ['Prod Publish: Admin/Mgr only', 'EF Core Named Query Filter'] },
+            { id: 'id5', x: 1220, y: 124, w: 250, h: 110, cat: 'mint', icon: 'database', title: '[identity] Tables', sub: 'Isolated SQL Schema', pill: '8 SQL Tables · Scope', plain: 'Stores users, refresh token families, 6 roles, 22 permissions, user scopes, and overrides in schema [identity].', io: ['EF Core 10', 'SQL Server 2025'], tech: ['__EFMigrationsHistory_IdentityAccess', 'Tag: user:{id}:perms'] },
+
+            { id: 'id6', x: 50, y: 440, w: 225, h: 110, cat: 'cream', icon: 'users', title: 'Self-Sign-Up', sub: 'Domain-Validated', pill: '@in.abb.com Only', plain: 'Colleagues with verified @in.abb.com emails can self-register without waiting for manual IT provisioning.', io: ['New @in.abb.com', 'Auto Account'], tech: ['POST /api/v1/auth/signup', 'Zero-risk default posture'] },
+            { id: 'id7', x: 340, y: 440, w: 225, h: 110, cat: 'peach', icon: 'shield', title: 'Read-Only Viewer', sub: 'Zero-Risk Default', pill: '0 Projects Default', plain: 'Newly registered users see zero projects until an Admin promotes their role and assigns explicit Project/Env scope.', io: ['New User', '0 Visible Projects'], tech: ['Cannot edit, translate, or publish', 'Admin promotes via Tab 2'] },
+
+            { id: 'id8', x: 630, y: 440, w: 225, h: 110, cat: 'red', icon: 'alert', title: 'Revoked Replay', sub: 'Stolen Cookie Detected', pill: 'Reused Cookie Detected', plain: 'If an attacker replays a previously rotated refresh cookie, the server immediately flags a FamilyId security breach.', io: ['Old Refresh Cookie', 'Reuse Breach Alert'], tech: ['RevokedAtUtc != NULL check', 'Origin header CSRF check'] },
+            { id: 'id9', x: 920, y: 440, w: 225, h: 110, cat: 'red', icon: 'zap', title: 'Kill Entire FamilyId', sub: 'Instant Session Revoke', pill: '401 · Evict HybridCache', plain: 'Revokes every active token in that FamilyId and evicts HybridCache permissions—forcing clean re-authentication.', io: ['Breach / Admin Reset', 'All Sessions Killed'], tech: ['401 Unauthorized returned', 'Also fires on Admin temp reset'] },
+            { id: 'id10', x: 1220, y: 440, w: 250, h: 110, cat: 'peach', icon: 'link', title: 'Activity Audit', sub: 'Tamper-Evident Log', pill: 'Logged to [audit]', plain: 'Every login, lockout, password reset, replay kill-switch, and RBAC toggle writes to Modules.ActivityAudit.PublicApi.', io: ['Security Event', 'SHA-256 Chain Row'], tech: ['System events Admin-only'] }
+          ],
+          edges: [
+            { pts: [[275, 179], [340, 179]], type: 'sync' },
+            { pts: [[565, 179], [630, 179]], type: 'sync' },
+            { pts: [[855, 179], [920, 179]], type: 'sync' },
+            { pts: [[1145, 179], [1220, 179]], type: 'sync' },
+            { pts: [[275, 495], [340, 495]], type: 'sync', label: 'Auto-Assign', lx: 307, ly: 478 },
+            { pts: [[742, 234], [742, 440]], type: 'red', dashed: true, label: 'Stolen Replay', lx: 742, ly: 342 },
+            { pts: [[855, 495], [920, 495]], type: 'red' },
+            { pts: [[1145, 495], [1220, 495]], type: 'async', label: 'Audit', lx: 1182, ly: 478 }
+          ]
+        },
+
+        // -----------------------------------------------------------------------
+        // VIEW 03 — 02 · WORKSPACE (2 CLEAN ROWS + STEPPED GUTTER DROP)
+        // -----------------------------------------------------------------------
+        {
+          id: '03-workspace',
+          tab: '03 · Workspace',
+          title: '02 · Workspace ([workspace]) — 4-Level Hierarchy & Zero-Downtime Alias',
+          swimlanes: [
+            { x: 26, y: 78, w: 1508, h: 214, label: 'A. 4-LEVEL WORKSPACE HIERARCHY & MANDATORY BASE' },
+            { x: 26, y: 386, w: 1508, h: 214, label: 'B. ZERO-DOWNTIME ACTIVE PRODUCTION ALIAS SWITCH (ADMIN / MANAGER ONLY)' }
+          ],
+          nodes: [
+            { id: 'w1', x: 50, y: 120, w: 225, h: 110, cat: 'neutral', icon: 'server', title: 'Organization', sub: 'Root Workspace', pill: '@in.abb.com Tenant', plain: 'Internal corporate root boundary hosting isolated product localization projects.', io: ['Internal Org', 'Scoped Projects'], tech: ['100% Internal Corporate'] },
+            { id: 'w2', x: 350, y: 120, w: 225, h: 110, cat: 'sky', icon: 'folder', title: 'Project', sub: 'Hard Isolation Wall', pill: 'Zelda · GoSelect · Servo', plain: 'Owns locales, glossaries, API keys, audit isolation, and the ActiveProductionEnvironmentId alias pointer.', io: ['Project Slug', 'Alias Pointer'], tech: ['[workspace].[Projects]', 'Unique filtered Name & Slug'] },
+            { id: 'w3', x: 650, y: 120, w: 225, h: 110, cat: 'mint', icon: 'branch', title: 'Environment', sub: 'Atomic Release Unit', pill: 'dev · stage · prod-v2', plain: 'Lives directly under Project so all Containers stay synchronized and clone cleanly together.', io: ['Stage Snapshot', 'prod-v3 Clone'], tech: ['[workspace].[ProjectEnvironments]', 'Unique Name per Project'] },
+            { id: 'w4', x: 950, y: 120, w: 225, h: 110, cat: 'peach', icon: 'layers', title: 'Container', sub: 'App Module Grouping', pill: 'StaticText | SVG Tabs', plain: 'Groups keys logically by module (e.g., drive-sizing-wizard) with StaticText and Images (SVG Only) tabs.', io: ['Module Keys', 'Text + SVGs'], tech: ['[workspace].[Containers]', 'Unique Name & Slug per Env'] },
+            { id: 'w5', x: 1250, y: 120, w: 225, h: 110, cat: 'cream', icon: 'lock', title: 'en-US Base Lock', sub: 'Mandatory Source', pill: 'Universal Fallback', plain: 'en-US is permanently locked as IsMandatoryBase = 1 and serves as the automatic fallback for missing locales.', io: ['Missing Locale', 'Auto en-US'], tech: ['[workspace].[SupportedLocales]', 'fr-CA → fr-FR → en-US'] },
+
+            { id: 'w6', x: 350, y: 430, w: 225, h: 110, cat: 'mint', icon: 'zap', title: 'Clone stage → prod-v3', sub: 'Fast Atomic Copy', pill: 'SqlBulkCopy · Unique', plain: 'Clones thousands of StaticText keys and inline SQL SVGs into a uniquely named versioned environment in under a second.', io: ['stage Snapshot', 'prod-v3 (202 Job)'], tech: ['AsNoTracking() + Guid remap', 'No complex 3-way Git merge'] },
+            { id: 'w7', x: 650, y: 430, w: 225, h: 110, cat: 'red', icon: 'shield', title: 'Pre-Flight Gate', sub: 'Automated Release Check', pill: '0 QA Errors · Reason', plain: 'Verifies 0 blocking Rule QA errors, 100% LQA approval, 100% en-US coverage, valid SVG hashes, and a mandatory Release Reason.', io: ['prod-v3 Check', 'Verified Pass'], tech: ['Admin & Manager Only', 'Mandatory Release Reason'] },
+            { id: 'w8', x: 950, y: 430, w: 225, h: 110, cat: 'red', icon: 'refresh', title: 'Atomic Alias Flip', sub: '1 SQL Pointer Update', pill: 'ActiveProdId · RowVer', plain: 'Updates Projects.ActiveProductionEnvironmentId from prod-v2 to prod-v3 with optimistic RowVersion concurrency.', io: ['prod-v2 ➔ prod-v3', 'Zero Downtime'], tech: ['Instant 1-click Rollback', 'Logged to ActivityAudit'] },
+            { id: 'w9', x: 1250, y: 430, w: 225, h: 110, cat: 'sky', icon: 'webhook', title: 'Cache Evict + Hook', sub: 'Instant App Sync', pill: '1-Click Rollback Ready', plain: 'Evicts HybridCache tag project:{id}:prod and dispatches production.alias_switched webhook—zero app redeploy.', io: ['Alias Flipped', 'Live Consumers Synced'], tech: ['HybridCache.RemoveByTagAsync', 'production.alias_switched'] }
+          ],
+          edges: [
+            { pts: [[275, 175], [350, 175]], type: 'sync', label: '1:N', lx: 312, ly: 159 },
+            { pts: [[575, 175], [650, 175]], type: 'sync', label: '1:N', lx: 612, ly: 159 },
+            { pts: [[875, 175], [950, 175]], type: 'sync', label: '1:N', lx: 912, ly: 159 },
+            { pts: [[1175, 175], [1250, 175]], type: 'sync', label: 'Fallback', lx: 1212, ly: 159 },
+            { pts: [[762, 230], [762, 338], [462, 338], [462, 430]], type: 'async', label: 'Clone Stage', lx: 612, ly: 322 },
+            { pts: [[575, 485], [650, 485]], type: 'sync' },
+            { pts: [[875, 485], [950, 485]], type: 'red', label: 'Pass', lx: 912, ly: 469 },
+            { pts: [[1175, 485], [1250, 485]], type: 'sky', label: 'Notify', lx: 1212, ly: 469 }
+          ]
+        },
+
+        // -----------------------------------------------------------------------
+        // VIEW 04 — 03 · CONTENTCATALOG (2 INDEPENDENT PARALLEL TRACKS)
+        // -----------------------------------------------------------------------
+        {
+          id: '04-content-catalog',
+          tab: '04 · ContentCatalog',
+          title: '03 · ContentCatalog ([catalog]) — Additive Excel Sync & Strict SVG Vault',
+          swimlanes: [
+            { x: 26, y: 78, w: 1508, h: 224, label: 'TRACK A. STATICTEXT & ADDITIVE SINGLE-FILE EXCEL ROUNDTRIP (ClosedXML MIT)' },
+            { x: 26, y: 386, w: 1508, h: 224, label: 'TRACK B. IMAGES (SVG ONLY) VAULT — STRICT SANITIZATION & ZERO AI (COMPLETELY ISOLATED)' }
+          ],
+          nodes: [
+            { id: 'k1', x: 50, y: 125, w: 225, h: 110, cat: 'mint', icon: 'sheet', title: 'Sample .xlsx', sub: 'Dynamic Project Template', pill: 'Key | en_US | Locales', plain: 'Downloads a ready-to-edit spreadsheet matching project locales, written as XLDataType.Text to neutralize formula injection.', io: ['Project Locales', 'Formula-Safe .xlsx'], tech: ['ClosedXML (MIT License)', 'Blocks =, +, -, @ execution'] },
+            { id: 'k2', x: 340, y: 125, w: 225, h: 110, cat: 'neutral', icon: 'shield', title: 'Upload Guard', sub: 'Security & Integrity', pill: '≤25 MB · PK · No Dup', plain: 'Validates PK zip magic bytes, zip-bomb ratio, mandatory en_US column, and rejects duplicate keys inside the sheet.', io: ['.xlsx / .csv Upload', 'Validated Rows'], tech: ['CsvHelper + ClosedXML', 'CI HashSet duplicate guard'] },
+            { id: 'k3', x: 630, y: 125, w: 225, h: 110, cat: 'sky', icon: 'zap', title: 'O(n) ValueHash Diff', sub: 'Zero Duplication', pill: 'SHA-256 Linear Pass', plain: 'Compares SHA-256 ValueHash against DB in one linear pass—skipping unchanged rows and never deleting omitted keys.', io: ['Normalized Cells', 'New / Skip / Conflict'], tech: ['BINARY(32) ValueHash compare', 'DeletedCount = 0 constraint'] },
+            { id: 'k4', x: 920, y: 125, w: 225, h: 110, cat: 'peach', icon: 'filter', title: 'Conflict Resolver', sub: 'Side-by-Side Diff UI', pill: '+New · Skip · 0 Del', plain: 'Only modified existing keys appear in the Red/Mint diff resolver so editors choose Keep DB or Overwrite explicitly.', io: ['Modified Keys Only', 'Explicit Decisions'], tech: ['[catalog].[ExcelImportConflicts]', 'en-US edit flags IsOutdated'] },
+            { id: 'k5', x: 1220, y: 125, w: 250, h: 110, cat: 'mint', icon: 'database', title: '[catalog] Commit', sub: 'Atomic Transaction', pill: 'StaticText + Revisions', plain: 'Commits new rows and chosen overwrites atomically, optionally queuing AI strictly for blank cells on newly inserted rows.', io: ['Resolved Batch', 'SQL + Cache Evict'], tech: ['Hotfix Reason if Active Prod', 'Fires import.completed webhook'] },
+
+            { id: 'k6', x: 50, y: 440, w: 225, h: 110, cat: 'cream', icon: 'image', title: 'Upload .svg Only', sub: 'Manual Per-Locale', pill: 'PNG/JPG/PDF Blocked', plain: 'Strict vector-only upload. Non-SVG files are rejected immediately, and AI translation is permanently disabled for images.', io: ['.svg Multipart File', 'Manual Variant'], tech: ['Mandatory en-US base SVG', 'Replacing en-US keeps target SVGs'] },
+            { id: 'k7', x: 340, y: 440, w: 225, h: 110, cat: 'red', icon: 'shield', title: 'XXE-Safe XML', sub: 'Hardened Parser', pill: 'No DTD · XmlResolver=null', plain: 'Parses SVG XML with DTDs prohibited and external resolvers disabled to block XXE and billion-laughs attacks.', io: ['Raw SVG XML', 'Safe XML Root <svg>'], tech: ['DtdProcessing.Prohibit', 'Validates root <svg> element'] },
+            { id: 'k8', x: 630, y: 440, w: 225, h: 110, cat: 'peach', icon: 'filter', title: 'HtmlSanitizer', sub: 'XSS Threat Removal', pill: 'Strip <script> & on*', plain: 'Removes <script>, <foreignObject>, <iframe>, javascript: URIs, and inline event attributes before persistence.', io: ['XML Document', 'Sanitized SVG'], tech: ['Ganss.Xss HtmlSanitizer', 'Double-sanitized via DOMPurify'] },
+            { id: 'k9', x: 920, y: 440, w: 225, h: 110, cat: 'sky', icon: 'check', title: 'SHA-256 Hash', sub: 'Tamper Verification', pill: 'Integrity Checksum', plain: 'Computes a 64-character SHA-256 checksum for every uploaded vector variant for Pre-Flight and manifest verification.', io: ['Sanitized SVG', 'CHAR(64) Checksum'], tech: ['Included in SVG .zip manifest', 'Displayed in Inline Preview'] },
+            { id: 'k10', x: 1220, y: 440, w: 250, h: 110, cat: 'mint', icon: 'database', title: 'SQL NVARCHAR(MAX)', sub: 'Inline Vector Vault', pill: 'Atomic in .bak · No AI', plain: 'Stores sanitized SVG XML directly in SQL Server so Environment Cloning and ZSTD .bak backups stay 100% atomic.', io: ['Sanitized XML + Hash', '[catalog].SvgImageVariants'], tech: ['Auto en-US fallback on Delivery', 'Zero external Blob Storage'] }
+          ],
+          edges: [
+            { pts: [[275, 180], [340, 180]], type: 'sync' },
+            { pts: [[565, 180], [630, 180]], type: 'sync' },
+            { pts: [[855, 180], [920, 180]], type: 'sync' },
+            { pts: [[1145, 180], [1220, 180]], type: 'sync' },
+            { pts: [[275, 495], [340, 495]], type: 'red' },
+            { pts: [[565, 495], [630, 495]], type: 'red' },
+            { pts: [[855, 495], [920, 495]], type: 'sync' },
+            { pts: [[1145, 495], [1220, 495]], type: 'mint' }
+          ]
+        },
+
+        // -----------------------------------------------------------------------
+        // VIEW 05 — 04 · LOCALIZATIONAI (2-ROW LOOP + CLEAN OUTER FEEDBACK RAILS)
+        // -----------------------------------------------------------------------
+        {
+          id: '05-localization-ai',
+          tab: '05 · LocalizationAi',
+          title: '04 · LocalizationAi ([ai]) — 5-Stage Symbol-Protected AI & LQA Loop',
+          swimlanes: [],
+          nodes: [
+            { id: 'a1', x: 60, y: 130, w: 235, h: 112, cat: 'mint', icon: 'zap', title: 'Stage 1: Exact TM', sub: 'SHA-256 Lookup', pill: '$0 Instant Reuse', plain: 'Checks normalized en-US hash against Translation Memory (ProjectOverride > Global) to reuse verified labels at $0 cost.', io: ['en-US Source', 'TM Hit or Miss'], tech: ['[ai].[TranslationMemoryEntries]', 'Bypasses LLM on exact match'] },
+            { id: 'a2', x: 390, y: 130, w: 235, h: 112, cat: 'sky', icon: 'book', title: 'Stage 2: Aho-Corasick', sub: 'Hybrid Glossary Trie', pill: 'O(n+m+z) Glossary', plain: 'Zero-dependency ~140-line C# trie scans 1,400+ Global + Project Glossary terms with Unicode & Greek symbol boundaries.', io: ['Source String', 'Locked / Approved Terms'], tech: ['NonTranslatable / Approved / Forbidden', 'ProjectOverride beats Global'] },
+            { id: 'a3', x: 720, y: 130, w: 235, h: 112, cat: 'cream', icon: 'lock', title: 'Stage 3: ⟦Tn⟧ Masker', sub: 'ReadOnlySpan<char>', pill: 'Locks π, λ, Ω, {var}', plain: 'Physically replaces Greek/math symbols, HTML tags, placeholders, and brand names with opaque ⟦T0⟧ tokens before AI sees them.', io: ['λ = 2π · {inertia}', '⟦T0⟧ Masked Text'], tech: ['SearchValues<char> zero-alloc', 'Prevents LLM spelling π as "pi"'] },
+            { id: 'a4', x: 1050, y: 130, w: 235, h: 112, cat: 'red', icon: 'sparkles', title: 'Stage 4: LLM Batch', sub: 'Single Admin Provider', pill: 'Admin-Locked IChatClient', plain: 'Sends 15–20 masked segments per call to the Admin-locked AI provider (no user model dropdown), then unmasks ⟦Tn⟧.', io: ['Masked Batch', 'Draft + 0–100 Score'], tech: ['Microsoft.Extensions.AI', 'OllamaSharp for local dev'] },
+
+            { id: 'a5', x: 1050, y: 440, w: 235, h: 112, cat: 'peach', icon: 'shield', title: 'Stage 5: Rule QA', sub: 'Deterministic Check', pill: 'Blocking vs Warning', plain: 'Verifies 100% parity of symbols, placeholders, HTML tags, glossary, and char limits. Triggers 1 retry at Temp=0 on failure.', io: ['Unmasked Draft', 'RuleQaFlags JSON'], tech: ['5 Blocking Errors', 'MaxLengthExceeded = Warning'] },
+            { id: 'a6', x: 720, y: 440, w: 235, h: 112, cat: 'peach', icon: 'filter', title: 'LQA Review Queue', sub: 'Scoped Human Inbox', pill: 'Mandatory Human Gate', plain: 'All AI drafts land as AiDraft / NeedsReview—silent auto-publish to Production is permanently disabled.', io: ['Flagged / Drafts', 'Scoped Reviewer Queue'], tech: ['Filtered by UserAccessScopes', '0–100 Confidence + Critique'] },
+            { id: 'a7', x: 390, y: 440, w: 235, h: 112, cat: 'sky', icon: 'check', title: 'Reviewer Approval', sub: 'Human Sign-Off', pill: 'Edit / 1-Click Fix', plain: 'Reviewers apply 1-click fixes, edit inline, or approve passing segments—recording every decision in LqaReviewDecisions.', io: ['Review Action', 'Approved Segment'], tech: ['[ai].[LqaReviewDecisions]', 'Logged to ActivityAudit'] },
+            { id: 'a8', x: 60, y: 440, w: 235, h: 112, cat: 'mint', icon: 'refresh', title: 'Promote to TM', sub: 'Continuous Learning', pill: 'Updates [ai] TM', plain: 'Every human-approved translation automatically indexes into Translation Memory to power future $0 exact reuse.', io: ['Approved Pair', 'Indexed in TM'], tech: ['Promotes via PublicApi', 'Increments UsageCount'] }
+          ],
+          edges: [
+            { pts: [[295, 186], [390, 186]], type: 'sync', label: 'TM Miss', lx: 342, ly: 170 },
+            { pts: [[625, 186], [720, 186]], type: 'sync', label: 'Terms', lx: 672, ly: 170 },
+            { pts: [[955, 186], [1050, 186]], type: 'sync', label: '⟦Tn⟧', lx: 1002, ly: 170 },
+            { pts: [[1167, 242], [1167, 440]], type: 'sync', label: 'Unmask', lx: 1167, ly: 340 },
+            { pts: [[1050, 496], [955, 496]], type: 'sync', label: 'NeedsReview', lx: 1002, ly: 516 },
+            { pts: [[720, 496], [625, 496]], type: 'sync' },
+            { pts: [[390, 496], [295, 496]], type: 'mint', label: 'Approved', lx: 342, ly: 516 },
+            // Clean Outer Right Retry Loop (x=1395, outside Col 4)
+            { pts: [[1285, 496], [1395, 496], [1395, 186], [1285, 186]], type: 'red', dashed: true, label: '1 Retry @ Temp=0', lx: 1395, ly: 340 },
+            // Clean Outer Left TM Feedback Loop (x=177, straight up)
+            { pts: [[177, 440], [177, 242]], type: 'mint', label: 'Feeds $0 Reuse', lx: 177, ly: 340 },
+            // Clean Center Gutter Shortcut ($0 TM Hit -> Stage 5)
+            { pts: [[245, 242], [245, 315], [1095, 315], [1095, 440]], type: 'mint', dashed: true, label: '$0 TM Hit (Skips LLM)', lx: 672, ly: 299 }
+          ]
+        },
+
+        // -----------------------------------------------------------------------
+        // VIEW 06 — 05 · DELIVERY (2 SWIMLANES + LEAN EXPORTS STRIP)
+        // -----------------------------------------------------------------------
+        {
+          id: '06-delivery',
+          tab: '06 · Delivery',
+          title: '05 · Delivery ([delivery]) — Alias REST API, Webhooks & Lean v1 Exports',
+          swimlanes: [
+            { x: 26, y: 74, w: 1508, h: 196, label: 'A. LIVE ALIAS REST DELIVERY API (ZERO APP REDEPLOY ON ALIAS SWAP)' },
+            { x: 26, y: 344, w: 1508, h: 196, label: 'B. REPLAY-RESISTANT HMAC-SHA256 WEBHOOKS & SSRF FIREWALL' }
+          ],
+          bottomStrip: {
+            y: 598,
+            title: 'LEAN v1 OFFLINE DEVELOPER EXPORTS (NO iOS .strings / Android .xml / .resx / Edge CDN IN v1)',
+            pills: [
+              { label: 'Web .json  (Utf8JsonWriter · Nested UTF-8)', cat: 'sky' },
+              { label: 'Excel .xlsx  (Blank Targets Default · Opt-In Fallback)', cat: 'mint' },
+              { label: 'SVG Pack .zip  (/{locale}/{key}.svg + manifest.json)', cat: 'peach' }
+            ]
+          },
+          nodes: [
+            { id: 'd1', x: 50, y: 112, w: 225, h: 110, cat: 'sky', icon: 'globe', title: 'Consuming App', sub: 'Zelda · GoSelect · Servo', pill: 'GET /env/production', plain: 'Apps call one permanent production alias URL with a Bearer token and optional If-None-Match ETag header.', io: ['GET Request', '200 JSON / 304'], tech: ['?format=detailed|flat (default detailed)', 'Azure APIM OpenAPI 3.0.3'] },
+            { id: 'd2', x: 340, y: 112, w: 225, h: 110, cat: 'neutral', icon: 'key', title: 'Bearer Token Auth', sub: 'Scoped Access Check', pill: 'SHA-256 · FixedTime', plain: 'Hashes Bearer token, verifies via FixedTimeEquals in HybridCache, and locks strictly to Project + Environment.', io: ['cd_live_...', 'Authorized Scope'], tech: ['[delivery].[ApiAccessTokens]', 'Instant revocation evicts cache'] },
+            { id: 'd3', x: 630, y: 112, w: 225, h: 110, cat: 'mint', icon: 'refresh', title: 'Alias Resolution', sub: 'Dynamic Pointer', pill: 'production → prod-v2', plain: 'Resolves the "production" alias via IWorkspacePublicApi to Projects.ActiveProductionEnvironmentId.', io: ['Alias Name', 'Active Env GUID'], tech: ['Zero app redeploy on swap'] },
+            { id: 'd4', x: 920, y: 112, w: 225, h: 110, cat: 'sky', icon: 'zap', title: 'HybridCache + Fallback', sub: 'Sub-ms FrozenDict', pill: 'en-US Auto-Substituted', plain: 'Serves cached FrozenDictionary payloads; on miss, joins target locale to en-US so missing text/SVGs never render blank.', io: ['Cache / SQL Join', 'Complete Payload'], tech: ['MaxPayloadBytes: 8–16 MB', 'COALESCE(NULLIF(t,""), base)'] },
+            { id: 'd5', x: 1220, y: 112, w: 250, h: 110, cat: 'mint', icon: 'check', title: 'ETag 304 / JSON', sub: 'Lock-Free Telemetry', pill: 'detailed | flat · 30s', plain: 'Returns 304 Not Modified on ETag match; batches token HitCount in ConcurrentDictionary flushed every 30s.', io: ['HTTP Response', 'Zero GET Row Locks'], tech: ['Cache-Control: private, max-age=60', 'PeriodicTimer 30s flush'] },
+
+            { id: 'd6', x: 50, y: 386, w: 225, h: 110, cat: 'peach', icon: 'zap', title: 'Domain Event', sub: '5 Supported Triggers', pill: 'alias_switched / hotfix', plain: 'Triggered by alias switches, live hotfixes, Excel imports, LQA approvals, and environment clones.', io: ['Module Action', 'Webhook Event'], tech: ['IDeliveryPublicApi.PublishWebhookEventAsync', 'Send Test Ping supported'] },
+            { id: 'd7', x: 340, y: 386, w: 225, h: 110, cat: 'cream', icon: 'server', title: 'Bounded Channel', sub: 'Resilient Background', pill: 'Async Worker Queue', plain: 'Queues webhook payloads in-process and dispatches with exponential backoff retries on network/5xx errors.', io: ['Queued Event', 'HTTP Dispatch'], tech: ['Channel<WebhookDispatchMessage>', 'AddStandardResilienceHandler()'] },
+            { id: 'd8', x: 630, y: 386, w: 225, h: 110, cat: 'red', icon: 'shield', title: 'SSRF Firewall', sub: 'Strict Host & DNS Check', pill: 'HTTPS + Host Allowlist', plain: 'Enforces HTTPS, Admin host allowlist, pre-dispatch DNS check blocking 169.254.169.254/loopback, and AllowAutoRedirect=false.', io: ['Target URL + IP', 'Allow or Block'], tech: ['[delivery].[WebhookAllowedHosts]', 'Blocks metadata & private CIDRs'] },
+            { id: 'd9', x: 920, y: 386, w: 225, h: 110, cat: 'red', icon: 'webhook', title: 'HMAC-SHA256 Sign', sub: 'Replay-Resistant Header', pill: 't=ts,v1=hex(ts.body)', plain: 'Signs timestamp + raw UTF-8 body with encrypted secret so consumers verify authenticity and reject replays.', io: ['JSON Body', 'X-ContentDesk-Signature'], tech: ['EncryptedSigningSecret via DP', 'Timestamp replay protection'] },
+            { id: 'd10', x: 1220, y: 386, w: 250, h: 110, cat: 'mint', icon: 'database', title: 'Delivery Log', sub: 'Observable Attempts', pill: '[delivery] Attempts', plain: 'Persists HTTP status code, attempt count, latency, and truncated error details for operational troubleshooting.', io: ['HTTP Result', 'Attempt History'], tech: ['[delivery].[WebhookDeliveryAttempts]'] }
+          ],
+          edges: [
+            { pts: [[275, 167], [340, 167]], type: 'sync' },
+            { pts: [[565, 167], [630, 167]], type: 'sync' },
+            { pts: [[855, 167], [920, 167]], type: 'sync' },
+            { pts: [[1145, 167], [1220, 167]], type: 'mint' },
+            { pts: [[275, 441], [340, 441]], type: 'async' },
+            { pts: [[565, 441], [630, 441]], type: 'async' },
+            { pts: [[855, 441], [920, 441]], type: 'red' },
+            { pts: [[1145, 441], [1220, 441]], type: 'sync' }
+          ]
+        },
+
+        // -----------------------------------------------------------------------
+        // VIEW 07 — 06 · ACTIVITYAUDIT (CLEAN 3-TIER TOP-DOWN LAYOUT)
+        // -----------------------------------------------------------------------
+        {
+          id: '07-activity-audit',
+          tab: '07 · ActivityAudit',
+          title: '06 · ActivityAudit ([audit]) — Pure Leaf Sink & Tamper-Evident SHA-256 Chain',
+          swimlanes: [],
+          nodes: [
+            // Tier 1 (y=95)
+            { id: 'au1', x: 50, y: 95, w: 600, h: 112, cat: 'sky', icon: 'layers', title: 'All 6 Inbound Modules (Pure Leaf Sink)', sub: 'Identity · Workspace · Catalog · LocalizationAi · Delivery · SysOps', pill: 'Zero Outbound Module Dependencies', plain: 'All 6 business modules emit structured events via IActivityAuditPublicApi. ActivityAudit never references any other module.', io: ['Human / AI / API Events', 'AppendAsync()'], tech: ['ActorType: Human | AiEngine | ApiToken | System', 'Guaranteed acyclic dependency graph'] },
+            { id: 'au2', x: 740, y: 95, w: 320, h: 112, cat: 'red', icon: 'shield', title: 'Secret Redaction', sub: 'Automated Scrubbing', pill: 'Scrubs Keys & Passwords', plain: 'Automatically redacts password, apiKey, token, and secret fields before serializing BeforeAfterDiff JSON.', io: ['Raw Event Diff', 'Sanitized JSON'], tech: ['MandatoryReason enforced on Hotfix/Alias/Restore'] },
+            { id: 'au3', x: 1150, y: 95, w: 320, h: 112, cat: 'mint', icon: 'database', title: 'Serial Append Writer', sub: 'Genesis = 64 × "0"', pill: 'Mandatory Reason Check', plain: 'Reads PreviousHash from the highest SequenceNumber and computes CurrentHash = SHA256(PrevHash + Canonical).', io: ['Redacted Event', 'SHA-256 Block'], tech: ['SequenceNumber BIGINT IDENTITY', 'Append-only (no UPDATE/DELETE)'] },
+
+            // Tier 2 (y=320) — Linked Hash Chain
+            { id: 'au4', x: 50, y: 320, w: 280, h: 110, cat: 'neutral', icon: 'link', title: 'Block #1040', sub: 'Alias Switch · prod-v1 → v2', pill: 'Hash: 849a...cda', plain: 'Committed alias switch event whose SHA-256 digest links directly as PreviousHash into Block #1041.', io: ['Prev: #1039', 'Curr: 849a9d9b'], tech: ['ActorType = Human (Admin)'] },
+            { id: 'au5', x: 420, y: 320, w: 280, h: 110, cat: 'cream', icon: 'link', title: 'Block #1041', sub: 'AI Batch · 70 Segments', pill: 'Hash: 7abc...98f', plain: 'Central AI translation run chained to Block #1040; modifying any earlier row breaks this block’s hash.', io: ['Prev: 849a...', 'Curr: 7abc7f18'], tech: ['ActorType = AiEngine'] },
+            { id: 'au6', x: 790, y: 320, w: 280, h: 110, cat: 'red', icon: 'link', title: 'Block #1042', sub: 'Live Hotfix · formula_hint', pill: 'Hash: 528d...3d6', plain: 'Direct Active Production hotfix storing the mandatory rationale and structured Before/After field changes.', io: ['Prev: 7abc...', 'Curr: 528dd6b5'], tech: ['MandatoryReason persisted'] },
+            { id: 'au7', x: 1160, y: 320, w: 310, h: 110, cat: 'mint', icon: 'database', title: '[audit].AuditLogEntries', sub: 'SQL Server 2025 Table', pill: 'Append-Only · Native JSON', plain: 'Portable SHA-256 hash-chained ledger stored in SQL Server 2025—survives .bak backup and restore cleanly.', io: ['Chained Blocks', 'Immutable Ledger'], tech: ['Covering IX (Project, Env, Utc DESC, Seq DESC)'] },
+
+            // Tier 3 (y=565) — 4 Feature Cards fed from bottom bus
+            { id: 'au8', x: 50, y: 565, w: 325, h: 110, cat: 'sky', icon: 'filter', title: 'EF Core Scope Filter', sub: 'Hard Audit Isolation', pill: 'Dev Never Sees Prod', plain: 'Automatically restricts audit queries to the user’s assigned Project + Environment scope; System events are Admin-only.', io: ['UserAccessScopes', 'Isolated Rows'], tech: ['EF Core 10 Named Query Filter'] },
+            { id: 'au9', x: 425, y: 565, w: 325, h: 110, cat: 'mint', icon: 'zap', title: 'Keyset Pagination', sub: 'Constant Seek Speed', pill: 'O(log N) @ 500K+ Rows', plain: 'Uses (OccurredAtUtc DESC, SequenceNumber DESC) cursor pagination instead of slow OFFSET/FETCH scans.', io: ['Cursor Token', 'Fast Page Slice'], tech: ['Zero scan degradation at scale'] },
+            { id: 'au10', x: 800, y: 565, w: 325, h: 110, cat: 'red', icon: 'check', title: 'POST /verify-chain', sub: 'One-Click Integrity', pill: 'Tamper Detection', plain: 'Recomputes the SHA-256 chain sequentially and pinpoints the exact first tampered SequenceNumber if any.', io: ['Verify Request', 'Chain Intact ✓'], tech: ['Cryptographic audit proof'] },
+            { id: 'au11', x: 1175, y: 565, w: 295, h: 110, cat: 'peach', icon: 'file-code', title: 'Diff Inspector Modal', sub: 'Visual Forensics', pill: 'Before / After Table', plain: 'Displays Event ID, Actor, Scope, SHA-256 signature, Recorded Reason, and side-by-side Before/After field diffs.', io: ['EventId', 'Signed JSON Export'], tech: ['BeforeAfterDiff native JSON'] }
+          ],
+          edges: [
+            { pts: [[650, 151], [740, 151]], type: 'sync', label: 'Append', lx: 695, ly: 135 },
+            { pts: [[1060, 151], [1150, 151]], type: 'sync', label: 'Sanitized', lx: 1105, ly: 135 },
+            { pts: [[1310, 207], [1310, 264], [190, 264], [190, 320]], type: 'mint', label: 'Chain Sequence', lx: 750, ly: 248 },
+            { pts: [[330, 375], [420, 375]], type: 'mint', label: 'PrevHash', lx: 375, ly: 359 },
+            { pts: [[700, 375], [790, 375]], type: 'mint', label: 'PrevHash', lx: 745, ly: 359 },
+            { pts: [[1070, 375], [1160, 375]], type: 'sync', label: 'Persist', lx: 1115, ly: 359 },
+            // Clean horizontal bus at y=496 feeding all 4 Tier-3 cards
+            { pts: [[1315, 430], [1315, 496], [212, 496], [212, 565]], type: 'sky' },
+            { pts: [[587, 496], [587, 565]], type: 'mint' },
+            { pts: [[962, 496], [962, 565]], type: 'red' },
+            { pts: [[1315, 496], [1315, 565]], type: 'async' }
+          ]
+        },
+
+        // -----------------------------------------------------------------------
+        // VIEW 08 — 07 · SYSTEMOPERATIONS (2 SWIMLANES + DP KEYS / PROBES STRIP)
+        // -----------------------------------------------------------------------
+        {
+          id: '08-system-operations',
+          tab: '08 · SystemOperations',
+          title: '07 · SystemOperations ([sysops]) — Async Jobs & ZSTD .bak Continuity',
+          swimlanes: [
+            { x: 26, y: 74, w: 1508, h: 196, label: 'A. IN-PROCESS ASYNC JOB ENGINE (ZERO RABBITMQ OR SIGNALR IN v1)' },
+            { x: 26, y: 344, w: 1508, h: 196, label: 'B. SQL SERVER 2025 ZSTD .bak SCHEDULER & AUDITED RESTORE (ADMIN ONLY)' }
+          ],
+          bottomStrip: {
+            y: 598,
+            title: 'CONTAINER RESILIENCE, DATA PROTECTION & HEALTH PROBES',
+            pills: [
+              { label: 'SQL Data Protection Key Ring ([sysops].DataProtectionKeys — Survives Restarts)', cat: 'sky' },
+              { label: '/health/live & /health/ready Probes + >26h Daily Backup Freshness Alert', cat: 'mint' }
+            ]
+          },
+          nodes: [
+            { id: 's1', x: 50, y: 112, w: 225, h: 110, cat: 'sky', icon: 'zap', title: 'Clone / Batch AI', sub: 'Non-Blocking Trigger', pill: 'Returns 202 { jobId }', plain: 'Heavy operations (Duplicate Project, Clone Environment, Batch AI) return 202 Accepted immediately with a tracking JobId.', io: ['User Request', '202 { jobId }'], tech: ['Zero UI timeout freezes'] },
+            { id: 's2', x: 340, y: 112, w: 225, h: 110, cat: 'mint', icon: 'database', title: 'SQL BackgroundJobs', sub: 'Persistent Job State', pill: 'Queued · Progress %', plain: 'Inserts a durable job record tracking Status, ProgressPercent, StageLabel, and PayloadSummary JSON.', io: ['Job Record', 'Queryable State'], tech: ['[sysops].[BackgroundJobs]'] },
+            { id: 's3', x: 630, y: 112, w: 225, h: 110, cat: 'peach', icon: 'layers', title: 'Channel<Guid>', sub: 'In-Process Queue', pill: 'Bounded In-Process', plain: 'Writes the JobId onto a bounded .NET System.Threading.Channels queue—no RabbitMQ or Redis queue needed in v1.', io: ['JobId', 'Worker Signal'], tech: ['System.Threading.Channels'] },
+            { id: 's4', x: 920, y: 112, w: 225, h: 110, cat: 'cream', icon: 'server', title: 'AsyncJobWorker', sub: 'BackgroundService', pill: 'Executes & Updates %', plain: 'Dispatches the target module’s clone or AI work and writes live progress percentages back to SQL Server.', io: ['JobId', 'Live Progress %'], tech: ['Dispatches via ISender / PublicApi'] },
+            { id: 's5', x: 1220, y: 112, w: 250, h: 110, cat: 'sky', icon: 'refresh', title: 'React 1.5s Poller', sub: 'Live Progress Toast', pill: 'Toast + Cache Evict', plain: 'TanStack Query polls GET /api/v1/jobs/{jobId} every 1.5s, animating the bottom-right toast and invalidating caches on completion.', io: ['1.5s Status Poll', 'UI Refresh'], tech: ['useAsyncJobTracker()', 'Stops on terminal state'] },
+
+            { id: 's6', x: 50, y: 386, w: 225, h: 110, cat: 'cream', icon: 'clock', title: 'PeriodicTimer', sub: 'Automated Scheduler', pill: 'Daily / Weekly IST', plain: 'Checks Admin’s singleton DatabaseBackupSchedules row and triggers scheduled snapshots automatically.', io: ['02:00 AM IST', 'Schedule Tick'], tech: ['[sysops].[DatabaseBackupSchedules]', 'Auto-prunes past RetentionCount'] },
+            { id: 's7', x: 340, y: 386, w: 225, h: 110, cat: 'red', icon: 'lock', title: 'sp_getapplock', sub: 'Distributed SQL Lock', pill: 'Multi-Replica Lock', plain: 'Acquires an exclusive SQL Server app lock so scaling to multiple API containers never fires duplicate backups.', io: ['Multi-Replica', 'Single Winner'], tech: ['ContentDesk_BackupScheduler lock'] },
+            { id: 's8', x: 630, y: 386, w: 225, h: 110, cat: 'red', icon: 'shield', title: 'Path Regex Guard', sub: 'Traversal Prevention', pill: 'Blocks ../ Traversal', plain: 'Validates custom filenames against ^[A-Za-z0-9_-]{1,80}\\.bak$ and verifies Path.GetFullPath stays inside BackupDirectory.', io: ['File Name', 'Validated Path'], tech: ['AdminOnly enforced', 'Zero raw T-SQL concatenation'] },
+            { id: 's9', x: 920, y: 386, w: 225, h: 110, cat: 'mint', icon: 'database', title: 'SQL ZSTD Backup', sub: '30–50% Tighter .bak', pill: 'ZSTD LEVEL=LOW · INIT', plain: 'Executes SQL Server 2025 ZSTD compression with FORMAT, INIT—capturing text, inline SVGs, RBAC, and audit logs atomically.', io: ['ContentDeskDb', 'Compressed .bak'], tech: ['Audited restore uses SINGLE_USER', 'Mandatory Restore Reason'] },
+            { id: 's10', x: 1220, y: 386, w: 250, h: 110, cat: 'mint', icon: 'hard-drive', title: 'Shared .bak Volume', sub: 'SQL + Host Mount', pill: '/var/backups + Retention', plain: 'Persistent volume mounted in both SQL Server 2025 and ContentDesk.Host for authenticated downloads and auto-pruning.', io: ['Snapshot File', 'Download / Prune'], tech: ['[sysops].[DatabaseBackupRecords]', 'Azure Files / NFS / Docker Vol'] }
+          ],
+          edges: [
+            { pts: [[275, 167], [340, 167]], type: 'sync' },
+            { pts: [[565, 167], [630, 167]], type: 'async' },
+            { pts: [[855, 167], [920, 167]], type: 'async' },
+            { pts: [[1145, 167], [1220, 167]], type: 'sky', label: '1.5s Poll', lx: 1182, ly: 151 },
+            { pts: [[275, 441], [340, 441]], type: 'sync' },
+            { pts: [[565, 441], [630, 441]], type: 'red' },
+            { pts: [[855, 441], [920, 441]], type: 'sync' },
+            { pts: [[1145, 441], [1220, 441]], type: 'mint' }
+          ]
+        }
+      ];
+
+      // =========================================================================
+      // 4. STATE & DOM REFERENCES
+      // =========================================================================
+      let activeViewIdx = 0;
+      let viewMode = 'single'; // 'single' | 'grid'
+      let flowEnabled = true;
+      let currentTheme = 'light';
+      let selectedNode = null; // { viewId, nodeId }
+
+      let scale = 1;
+      let panX = 0;
+      let panY = 0;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+
+      const tabBar = document.getElementById('tab-bar');
+      const viewport = document.getElementById('viewport');
+      const gridViewport = document.getElementById('grid-viewport');
+      const svgMount = document.getElementById('svg-mount');
+      const gridMount = document.getElementById('grid-mount');
+      const svgTransform = document.getElementById('svg-transform');
+      const modeSingleBtn = document.getElementById('mode-single');
+      const modeGridBtn = document.getElementById('mode-grid');
+      const flowToggleBtn = document.getElementById('flow-toggle');
+      const flowDot = document.getElementById('flow-dot');
+      const flowLabel = document.getElementById('flow-label');
+      const zoomGroup = document.getElementById('zoom-group');
+      const zoomInBtn = document.getElementById('zoom-in');
+      const zoomOutBtn = document.getElementById('zoom-out');
+      const zoomPctBtn = document.getElementById('zoom-pct');
+      const zoomFitBtn = document.getElementById('zoom-fit');
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const themeLabel = document.getElementById('theme-label');
+      const exportSvgBtn = document.getElementById('export-svg');
+      const exportPngBtn = document.getElementById('export-png');
+      const exportPngLabel = document.getElementById('export-png-label');
+      const downloadAllBtn = document.getElementById('download-all');
+      const inspectorDrawer = document.getElementById('inspector-drawer');
+      const inspClose = document.getElementById('insp-close');
+      const inspIconBox = document.getElementById('insp-icon-box');
+      const inspBadge = document.getElementById('insp-badge');
+      const inspTitle = document.getElementById('insp-title');
+      const inspBody = document.getElementById('insp-body');
+      const toastStack = document.getElementById('toast-stack');
+
+      function showToast(msg) {
+        const el = document.createElement('div');
+        el.className = 'toast-item';
+        el.innerHTML = `<span style="width:8px;height:8px;border-radius:9999px;background:var(--mint-text);flex-shrink:0;"></span><span class="text-xs font-semibold">${esc(msg)}</span>`;
+        toastStack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2800);
+      }
+
+      // =========================================================================
+      // 5. RESOLVED-HEX PICTORIAL SVG RENDERER (100% FULL OPACITY ALWAYS)
+      // =========================================================================
+      function renderDiagramSvg(view, theme, opts = {}) {
+        const P = PALETTES[theme];
+        const forExport = !!opts.forExport;
+        const animateFlow = !forExport && flowEnabled;
+        const uid = view.id.replace(/[^a-z0-9]/gi, '');
+
+        // Swimlanes
+        const swimSvg = (view.swimlanes || []).map(sw => `
+          <rect x="${sw.x}" y="${sw.y}" width="${sw.w}" height="${sw.h}" rx="18" fill="${P.swimBg}" stroke="${P.borderStrong}" stroke-width="1.35" stroke-dasharray="6 5"/>
+          <text x="${sw.x + 20}" y="${sw.y + 24}" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.7" fill="${P.muted}">${esc(sw.label)}</text>
+        `).join('');
+
+        // Bottom Info Strip (if present)
+        let stripSvg = '';
+        if (view.bottomStrip) {
+          const bs = view.bottomStrip;
+          const count = bs.pills.length;
+          const totalW = 1468;
+          const gap = 16;
+          const pw = (totalW - gap * (count - 1)) / count;
+          const pillsHtml = bs.pills.map((p, i) => {
+            const C = P.cats[p.cat] || P.cats.neutral;
+            const px = 46 + i * (pw + gap);
+            return `
+              <rect x="${px}" y="${bs.y + 34}" width="${pw}" height="44" rx="22" fill="${C.bg}" stroke="${C.border}" stroke-width="1.3"/>
+              <text x="${px + pw / 2}" y="${bs.y + 60.5}" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="${C.accent}">${esc(p.label)}</text>
+            `;
+          }).join('');
+          stripSvg = `
+            <rect x="26" y="${bs.y}" width="1508" height="96" rx="18" fill="${P.surface}" stroke="${P.border}" stroke-width="1.4" filter="url(#sh_${uid})"/>
+            <text x="48" y="${bs.y + 23}" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.7" fill="${P.muted}">${esc(bs.title)}</text>
+            ${pillsHtml}
+          `;
+        }
+
+        // Edges
+        const edgesSvg = view.edges.map((edge, idx) => {
+          const d = buildOrthogonalPath(edge.pts, 14);
+          let stroke = P.lineSync;
+          let marker = `arrSync_${uid}`;
+          if (edge.type === 'async') { stroke = P.lineAsync; marker = `arrAsync_${uid}`; }
+          else if (edge.type === 'red') { stroke = P.lineRed; marker = `arrRed_${uid}`; }
+          else if (edge.type === 'mint') { stroke = P.lineMint; marker = `arrMint_${uid}`; }
+          else if (edge.type === 'sky') { stroke = P.lineSky; marker = `arrSky_${uid}`; }
+
+          const isDashed = edge.type === 'async' || edge.dashed;
+          const dashAttr = isDashed ? 'stroke-dasharray="6 5"' : '';
+
+          let labelSvg = '';
+          if (edge.label) {
+            const lw = Math.max(54, edge.label.length * 6.5 + 18);
+            labelSvg = `
+              <rect x="${edge.lx - lw / 2}" y="${edge.ly - 10}" width="${lw}" height="20" rx="10" fill="${P.surface}" stroke="${P.borderStrong}" stroke-width="1"/>
+              <text x="${edge.lx}" y="${edge.ly + 3.5}" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="700" fill="${stroke}">${esc(edge.label)}</text>
+            `;
+          }
+
+          const dotSvg = animateFlow ? `
+            <circle r="3.8" fill="${stroke}" stroke="${P.surface}" stroke-width="1.2">
+              <animateMotion dur="${2.2 + (idx % 3) * 0.35}s" repeatCount="indefinite" path="${d}" />
+            </circle>
+          ` : '';
+
+          return `
+            <g>
+              <path d="${d}" fill="none" stroke="${stroke}" stroke-width="2.1" ${dashAttr} stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${marker})"/>
+              ${dotSvg}
+              ${labelSvg}
+            </g>
+          `;
+        }).join('');
+
+        // Nodes (ALWAYS 100% full opacity)
+        const nodesSvg = view.nodes.map(node => {
+          const C = P.cats[node.cat] || P.cats.neutral;
+          const isSel = !forExport && selectedNode && selectedNode.viewId === view.id && selectedNode.nodeId === node.id;
+          const iconPath = ICONS[node.icon] || ICONS.layers;
+          const pillW = Math.min(node.w - 28, Math.max(82, node.pill.length * 6.2 + 22));
+
+          return `
+            <g class="wf-node${isSel ? ' selected' : ''}" data-view-id="${esc(view.id)}" data-node-id="${esc(node.id)}" transform="translate(${node.x}, ${node.y})">
+              <!-- Selection Ring (ABB Red 2.5px — ONLY on clicked node, ZERO dimming of others) -->
+              <rect class="node-select-ring" x="-4" y="-4" width="${node.w + 8}" height="${node.h + 8}" rx="22" fill="none" stroke="${P.red}" stroke-width="2.6"/>
+              <!-- Main Node Card -->
+              <rect class="node-card-bg" x="0" y="0" width="${node.w}" height="${node.h}" rx="18" fill="${C.bg}" stroke="${C.border}" stroke-width="1.5" filter="url(#sh_${uid})"/>
+              <!-- 36px Icon Squircle -->
+              <rect x="14" y="14" width="36" height="36" rx="12" fill="${C.pillBg}" stroke="${C.border}" stroke-width="1"/>
+              <g transform="translate(22, 22) scale(0.84)" fill="none" stroke="${C.accent}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                ${iconPath}
+              </g>
+              <!-- Crisp Title & 1-Line Subtitle -->
+              <text x="60" y="30" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="800" fill="${P.text}">${esc(node.title)}</text>
+              <text x="60" y="47" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.8" font-weight="600" fill="${C.accent}">${esc(node.sub)}</text>
+              <!-- Clean Bottom Monospace Pill Badge -->
+              <rect x="14" y="${node.h - 33}" width="${pillW}" height="22" rx="11" fill="${C.pillBg}" stroke="${C.border}" stroke-width="1"/>
+              <text x="${14 + pillW / 2}" y="${node.h - 18.5}" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.8" font-weight="600" fill="${P.text}">${esc(node.pill)}</text>
+            </g>
+          `;
+        }).join('');
+
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 760" width="1560" height="760" role="img" aria-label="${esc(view.title)}">
+          <defs>
+            <filter id="sh_${uid}" x="-6%" y="-6%" width="112%" height="118%">
+              <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="${theme === 'dark' ? '0.35' : '0.07'}"/>
+            </filter>
+            <marker id="arrSync_${uid}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${P.lineSync}"/></marker>
+            <marker id="arrAsync_${uid}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${P.lineAsync}"/></marker>
+            <marker id="arrRed_${uid}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${P.lineRed}"/></marker>
+            <marker id="arrMint_${uid}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${P.lineMint}"/></marker>
+            <marker id="arrSky_${uid}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${P.lineSky}"/></marker>
+          </defs>
+          ${forExport ? `<rect x="0" y="0" width="1560" height="760" fill="${P.canvas}"/>` : ''}
+          <!-- Diagram Header -->
+          <text x="36" y="42" font-family="'Plus Jakarta Sans', sans-serif" font-size="19" font-weight="800" fill="${P.text}">${esc(view.title)}</text>
+          <rect x="36" y="52" width="46" height="3.5" rx="2" fill="${P.red}"/>
+          ${swimSvg}
+          ${edgesSvg}
+          ${nodesSvg}
+          ${stripSvg}
+        </svg>`;
+      }
+
+      // =========================================================================
+      // 6. UI RENDERING (TABS, SINGLE VIEW, ALL 9 GRID & NODE INSPECTOR)
+      // =========================================================================
+      function buildTabs() {
+        tabBar.innerHTML = '';
+        VIEWS.forEach((v, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `nav-pill px-3.5 py-1.5 text-xs font-semibold flex items-center gap-2 cursor-pointer${idx === activeViewIdx && viewMode === 'single' ? ' active' : ''}`;
+          btn.innerHTML = `<span class="nav-dot"></span><span>${esc(v.tab)}</span>`;
+          btn.addEventListener('click', () => {
+            activeViewIdx = idx;
+            if (viewMode !== 'single') setViewMode('single');
+            else renderCurrentMode();
+            fitToViewport();
+          });
+          tabBar.appendChild(btn);
+        });
+      }
+
+      function attachNodeClicks(container) {
+        container.querySelectorAll('.wf-node').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const vid = el.getAttribute('data-view-id');
+            const nid = el.getAttribute('data-node-id');
+            openInspector(vid, nid);
+          });
+        });
+      }
+
+      function renderSingleView() {
+        const view = VIEWS[activeViewIdx];
+        svgMount.innerHTML = renderDiagramSvg(view, currentTheme, { forExport: false });
+        attachNodeClicks(svgMount);
+      }
+
+      function renderGridView() {
+        gridMount.innerHTML = VIEWS.map((v, idx) => `
+          <article class="blueprint-card">
+            <div class="px-5 py-3 flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--border);">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background: var(--red-soft); color: var(--red-text);">${esc(v.tab)}</span>
+                <span class="text-xs font-bold" style="color: var(--secondary);">${esc(v.title)}</span>
+              </div>
+              <button type="button" data-open-single="${idx}" class="btn-soft px-3 py-1 text-[11px] font-bold cursor-pointer">Zoom Single View →</button>
+            </div>
+            <div class="blueprint-svg-wrap p-3" style="background: var(--canvas);">
+              ${renderDiagramSvg(v, currentTheme, { forExport: false })}
+            </div>
+          </article>
+        `).join('');
+
+        attachNodeClicks(gridMount);
+        gridMount.querySelectorAll('[data-open-single]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeViewIdx = Number(btn.getAttribute('data-open-single'));
+            setViewMode('single');
+          });
+        });
+      }
+
+      function renderCurrentMode() {
+        buildTabs();
+        if (viewMode === 'single') {
+          viewport.classList.remove('hidden');
+          gridViewport.classList.add('hidden');
+          zoomGroup.classList.remove('hidden');
+          renderSingleView();
+        } else {
+          viewport.classList.add('hidden');
+          gridViewport.classList.remove('hidden');
+          zoomGroup.classList.add('hidden');
+          renderGridView();
+        }
+      }
+
+      function setViewMode(mode) {
+        viewMode = mode;
+        modeSingleBtn.classList.toggle('active', mode === 'single');
+        modeGridBtn.classList.toggle('active', mode === 'grid');
+        renderCurrentMode();
+        if (mode === 'single') setTimeout(fitToViewport, 20);
+      }
+
+      function openInspector(viewId, nodeId) {
+        const view = VIEWS.find(v => v.id === viewId);
+        if (!view) return;
+        const node = view.nodes.find(n => n.id === nodeId);
+        if (!node) return;
+
+        selectedNode = { viewId, nodeId };
+        renderCurrentMode();
+
+        const P = PALETTES[currentTheme];
+        const C = P.cats[node.cat] || P.cats.neutral;
+        inspIconBox.style.background = C.bg;
+        inspIconBox.style.border = `1px solid ${C.border}`;
+        inspIconBox.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${C.accent}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICONS[node.icon] || ICONS.layers}</svg>`;
+        inspBadge.textContent = node.pill;
+        inspBadge.style.color = C.accent;
+        inspTitle.textContent = node.title;
+
+        const techHtml = node.tech.map(t => `<li class="font-mono-code text-[11px] leading-relaxed" style="color: var(--secondary);">${esc(t)}</li>`).join('');
+
+        inspBody.innerHTML = `
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider mb-1.5" style="color: var(--muted);">In Plain English</div>
+            <p class="text-xs leading-relaxed" style="color: var(--text);">${esc(node.plain)}</p>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider mb-1.5" style="color: var(--muted);">Data In → Data Out</div>
+            <div class="p-3 rounded-xl flex items-center justify-between gap-2" style="background: var(--subtle); border: 1px solid var(--border);">
+              <span class="font-semibold text-[11px]" style="color: var(--secondary);">${esc(node.io[0])}</span>
+              <span class="font-bold text-xs" style="color: var(--red);">➔</span>
+              <span class="font-bold text-[11px]" style="color: var(--text);">${esc(node.io[1])}</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider mb-1.5" style="color: var(--muted);">Technical Contract</div>
+            <ul class="list-disc pl-4 space-y-1.5 p-3 rounded-xl" style="background: var(--subtle); border: 1px solid var(--border);">
+              ${techHtml}
+            </ul>
+          </div>
+        `;
+
+        inspectorDrawer.classList.remove('closed');
+        if (viewMode === 'single') setTimeout(fitToViewport, 30);
+      }
+
+      function closeInspector() {
+        selectedNode = null;
+        inspectorDrawer.classList.add('closed');
+        renderCurrentMode();
+        if (viewMode === 'single') setTimeout(fitToViewport, 30);
+      }
+
+      inspClose.addEventListener('click', closeInspector);
+
+      // =========================================================================
+      // 7. CONTROLS: MODE, FLOW, THEME, PAN/ZOOM & EXPORTS
+      // =========================================================================
+      modeSingleBtn.addEventListener('click', () => setViewMode('single'));
+      modeGridBtn.addEventListener('click', () => setViewMode('grid'));
+
+      flowToggleBtn.addEventListener('click', () => {
+        flowEnabled = !flowEnabled;
+        flowLabel.textContent = flowEnabled ? 'Flow: On' : 'Flow: Off';
+        flowDot.style.background = flowEnabled ? 'var(--red)' : 'var(--muted)';
+        renderCurrentMode();
+      });
+
+      themeToggle.addEventListener('click', () => {
+        currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        themeIcon.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+        themeLabel.textContent = currentTheme === 'dark' ? 'Light Mode' : 'Soft Dark';
+        renderCurrentMode();
+        if (selectedNode) openInspector(selectedNode.viewId, selectedNode.nodeId);
+      });
+
+      function updateTransform() {
+        svgTransform.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+        zoomPctBtn.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      function fitToViewport() {
+        const r = viewport.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return;
+        const sx = (r.width - 32) / 1560;
+        const sy = (r.height - 32) / 760;
+        scale = Math.max(0.28, Math.min(1.25, Math.min(sx, sy)));
+        panX = 0;
+        panY = 0;
+        updateTransform();
+      }
+
+      zoomInBtn.addEventListener('click', () => { scale = Math.min(2.2, scale + 0.12); updateTransform(); });
+      zoomOutBtn.addEventListener('click', () => { scale = Math.max(0.25, scale - 0.12); updateTransform(); });
+      zoomPctBtn.addEventListener('click', () => { scale = 1; panX = 0; panY = 0; updateTransform(); });
+      zoomFitBtn.addEventListener('click', fitToViewport);
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        scale = Math.max(0.25, Math.min(2.2, scale + (e.deltaY < 0 ? 0.08 : -0.08)));
+        updateTransform();
+      }, { passive: false });
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.wf-node')) return;
+        isDragging = true;
+        viewport.classList.add('dragging');
+        dragStartX = e.clientX - panX;
+        dragStartY = e.clientY - panY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        panX = e.clientX - dragStartX;
+        panY = e.clientY - dragStartY;
+        updateTransform();
+      });
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+        viewport.classList.remove('dragging');
+      });
+
+      viewport.addEventListener('click', (e) => {
+        if (!e.target.closest('.wf-node') && selectedNode) {
+          closeInspector();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (viewMode !== 'single') return;
+        if (e.key === 'ArrowRight') {
+          activeViewIdx = (activeViewIdx + 1) % VIEWS.length;
+          renderCurrentMode();
+          fitToViewport();
+        } else if (e.key === 'ArrowLeft') {
+          activeViewIdx = (activeViewIdx - 1 + VIEWS.length) % VIEWS.length;
+          renderCurrentMode();
+          fitToViewport();
+        }
+      });
+
+      // Exports (Resolved Hex — Zero CSS Variables)
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      exportSvgBtn.addEventListener('click', () => {
+        const view = VIEWS[activeViewIdx];
+        const svgStr = '<?xml version="1.0" encoding="UTF-8"?>\n' + renderDiagramSvg(view, currentTheme, { forExport: true });
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const fname = `contentdesk-${view.id}-${currentTheme}.svg`;
+        triggerDownload(blob, fname);
+        showToast(`Exported resolved-hex SVG: ${fname}`);
+      });
+
+      exportPngBtn.addEventListener('click', () => {
+        const view = VIEWS[activeViewIdx];
+        const orig = exportPngLabel.textContent;
+        exportPngLabel.textContent = 'Rendering...';
+        exportPngBtn.disabled = true;
+
+        const svgStr = '<?xml version="1.0" encoding="UTF-8"?>\n' + renderDiagramSvg(view, currentTheme, { forExport: true });
+        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 3120;
+          canvas.height = 1520;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = PALETTES[currentTheme].canvas;
+          ctx.fillRect(0, 0, 3120, 1520);
+          ctx.drawImage(img, 0, 0, 3120, 1520);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(pngBlob => {
+            if (pngBlob) {
+              const fname = `contentdesk-${view.id}-4k-${currentTheme}.png`;
+              triggerDownload(pngBlob, fname);
+              showToast(`Exported 4K PNG: ${fname}`);
+            }
+            exportPngLabel.textContent = orig;
+            exportPngBtn.disabled = false;
+          }, 'image/png', 1.0);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast('4K PNG render failed.');
+          exportPngLabel.textContent = orig;
+          exportPngBtn.disabled = false;
+        };
+        img.src = url;
+      });
+
+      downloadAllBtn.addEventListener('click', () => {
+        showToast(`Exporting all 9 resolved-hex SVGs (${currentTheme})...`);
+        VIEWS.forEach((v, i) => {
+          setTimeout(() => {
+            const svgStr = '<?xml version="1.0" encoding="UTF-8"?>\n' + renderDiagramSvg(v, currentTheme, { forExport: true });
+            const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+            triggerDownload(blob, `contentdesk-${v.id}-${currentTheme}.svg`);
+            if (i === VIEWS.length - 1) showToast('Downloaded all 9 SVGs cleanly.');
+          }, i * 240);
+        });
+      });
+
+      window.addEventListener('load', () => {
+        renderCurrentMode();
+        fitToViewport();
+      });
+      window.addEventListener('resize', () => {
+        if (viewMode === 'single') fitToViewport();
+      });
+    })();
+  </script>
+</body>
+</html>

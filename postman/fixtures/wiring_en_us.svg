@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" width="320" height="160">
+  <title>ABB ACS880 3-Phase Star Supply Schematic (en-US)</title>
+  <rect x="8" y="8" width="304" height="144" rx="12" fill="#F4F5F7" stroke="#D0D5DD" stroke-width="1.5"/>
+  <circle cx="160" cy="80" r="40" fill="#FFFFFF" stroke="#14171A" stroke-width="2"/>
+  <path d="M160 40 L160 80 M160 80 L126 102 M160 80 L194 102" stroke="#E0000D" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="36" y1="54" x2="124" y2="54" stroke="#14171A" stroke-width="2" stroke-linecap="round"/>
+  <line x1="36" y1="80" x2="120" y2="80" stroke="#14171A" stroke-width="2" stroke-linecap="round"/>
+  <line x1="36" y1="106" x2="124" y2="106" stroke="#14171A" stroke-width="2" stroke-linecap="round"/>
+  <text x="20" y="30" font-family="monospace" font-size="11" fill="#14171A">L1 / L2 / L3 Supply (400V AC)</text>
+  <text x="214" y="84" font-family="monospace" font-size="11" fill="#5B6370">PE Ground</text>
+</svg>

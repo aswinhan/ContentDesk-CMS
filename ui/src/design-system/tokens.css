@@ -1,0 +1,346 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   ContentDesk CMS — Soft Industrial Clarity Design Tokens
+   Source of truth: D:\Project\ContentDesk CMS\DESIGN.md
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 60% Dominant Calm Surfaces */
+  --color-canvas: #f0f2f4;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-surface-subtle: #f4f5f7;
+  --color-surface-hover: #eaecef;
+
+  /* 30% Structural Hierarchy & Text */
+  --color-text-primary: #14171a;
+  --color-text-secondary: #5b6370;
+  --color-text-muted: #87909e;
+  --color-border-subtle: #e6e8ec;
+  --color-border-strong: #d0d5dd;
+  --color-chip-active-bg: #1a1d21;
+  --color-chip-active-text: #ffffff;
+  --color-tooltip-bg: #1a1d21;
+  --color-tooltip-text: #ffffff;
+  --color-tooltip-border: #1a1d21;
+  --color-scrim: rgba(15, 18, 22, 0.36);
+
+  /* 10% Focused ABB Red Accent */
+  --color-primary: #e0000d;
+  --color-primary-hover: #c2000b;
+  --color-brand-red: #ff000f;
+  --color-brand-soft: #fdecef;
+  --color-brand-soft-text: #b8000a;
+  --color-on-primary: #ffffff;
+  --color-secondary: #1a1d21;
+  --color-tertiary: #2b59c3;
+  --color-neutral: #5b6370;
+  --color-error: #e0000d;
+
+  /* 4 Pastel KPI Slots */
+  --color-kpi-mint-bg: #dcf1ec;
+  --color-kpi-mint-tile: #ffffff;
+  --color-kpi-mint-text: #0f766e;
+
+  --color-kpi-peach-bg: #fbe5da;
+  --color-kpi-peach-tile: #ffffff;
+  --color-kpi-peach-text: #c25632;
+
+  --color-kpi-cream-bg: #f9eeca;
+  --color-kpi-cream-tile: #ffffff;
+  --color-kpi-cream-text: #a16207;
+
+  --color-kpi-sky-bg: #e1e9fb;
+  --color-kpi-sky-tile: #ffffff;
+  --color-kpi-sky-text: #2b59c3;
+
+  /* Domain Status Pills */
+  --color-status-published: #10b981;
+  --color-status-approved: #3b82f6;
+  --color-status-draft: #d97706;
+  --color-status-review: #ea580c;
+  --color-status-error: #e0000d;
+  --color-status-missing: #64748b;
+
+  /* Huddle Interactive Login Stage & Characters */
+  --color-login-stage-bg: #eef0f4;
+  --color-char-slate: #64748b;
+  --color-char-coral: #e53945;
+  --color-char-graphite: #262b33;
+  --color-char-ochre: #eab308;
+
+  /* Diff Highlight Wells */
+  --color-diff-add-bg: #dcf1ec;
+  --color-diff-add-text: #0f766e;
+  --color-diff-del-bg: #fdecef;
+  --color-diff-del-text: #b8000a;
+
+  /* Matte Graphite Code / JSON Response Surface */
+  --color-code-surface: #1b1e23;
+  --color-code-surface-bar: #23272f;
+  --color-code-text: #e6eaf0;
+  --color-code-muted: #9ca4b2;
+
+  /* Elevation Shadows (Light Mode) */
+  --shadow-flat: none;
+  --shadow-resting: 0 1px 3px rgba(16, 24, 40, 0.04), 0 4px 14px rgba(16, 24, 40, 0.03);
+  --shadow-hover: 0 6px 20px rgba(16, 24, 40, 0.07), 0 2px 6px rgba(16, 24, 40, 0.04);
+  --shadow-floating: 0 12px 32px rgba(16, 24, 40, 0.1), 0 2px 8px rgba(16, 24, 40, 0.05);
+  --shadow-modal: 0 24px 56px rgba(16, 24, 40, 0.16), 0 6px 16px rgba(16, 24, 40, 0.06);
+  --shadow-cta-glow: 0 6px 18px rgba(224, 0, 13, 0.22);
+
+  /* Radii */
+  --radius-none: 0px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-card: 20px;
+  --radius-modal: 24px;
+  --radius-full: 9999px;
+
+  /* Spacing & Layout */
+  --spacing-sidebar-expanded: 260px;
+  --spacing-sidebar-collapsed: 76px;
+  --spacing-sidebar-inset: 12px;
+
+  /* Motion Easing Curves */
+  --ease-spring-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tactile-snap: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 60% Velvet Matte Graphite Surfaces (Zero pure #000000) */
+  --color-canvas: #131518;
+  --color-surface: #1b1e23;
+  --color-surface-elevated: #21252c;
+  --color-surface-subtle: #23272f;
+  --color-surface-hover: #2b303a;
+
+  /* 30% Structural Hierarchy & Text (Zero glaring #FFFFFF body text) */
+  --color-text-primary: #e6eaf0;
+  --color-text-secondary: #9ca4b2;
+  --color-text-muted: #6e7785;
+  --color-border-subtle: #2a2f38;
+  --color-border-strong: #3a414e;
+  --color-chip-active-bg: #e6eaf0;
+  --color-chip-active-text: #14171a;
+  --color-tooltip-bg: #2e3440;
+  --color-tooltip-text: #e6eaf0;
+  --color-tooltip-border: #3a414e;
+  --color-scrim: rgba(9, 11, 14, 0.62);
+
+  /* 10% Focused ABB Red Accent */
+  --color-primary: #e52b36;
+  --color-primary-hover: #f2444f;
+  --color-brand-red: #e52b36;
+  --color-brand-soft: #331a1d;
+  --color-brand-soft-text: #ff8a91;
+  --color-on-primary: #ffffff;
+  --color-error: #e52b36;
+
+  /* 4 Velvet-Muted Dark Pastel KPI Slots */
+  --color-kpi-mint-bg: #172725;
+  --color-kpi-mint-tile: #203633;
+  --color-kpi-mint-text: #6ce5d5;
+
+  --color-kpi-peach-bg: #2a1f1c;
+  --color-kpi-peach-tile: #382824;
+  --color-kpi-peach-text: #f7b494;
+
+  --color-kpi-cream-bg: #282317;
+  --color-kpi-cream-tile: #352e1e;
+  --color-kpi-cream-text: #f5ce6e;
+
+  --color-kpi-sky-bg: #192233;
+  --color-kpi-sky-tile: #222e44;
+  --color-kpi-sky-text: #94b9fa;
+
+  /* Domain Status Dots */
+  --color-status-error: #e52b36;
+
+  /* Huddle Interactive Login Stage */
+  --color-login-stage-bg: #22262e;
+
+  /* Diff Highlight Wells */
+  --color-diff-add-bg: #172725;
+  --color-diff-add-text: #6ce5d5;
+  --color-diff-del-bg: #331a1d;
+  --color-diff-del-text: #ff8a91;
+
+  /* Elevation Shadows (Soft Dark Mode + 1px Top Highlight) */
+  --shadow-resting: 0 2px 8px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-floating: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-modal: 0 28px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --shadow-cta-glow: 0 6px 20px rgba(229, 43, 54, 0.3);
+}
+
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-elevated: var(--color-surface-elevated);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-surface-hover: var(--color-surface-hover);
+
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-strong: var(--color-border-strong);
+  --color-chip-active-bg: var(--color-chip-active-bg);
+  --color-chip-active-text: var(--color-chip-active-text);
+
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-brand-red: var(--color-brand-red);
+  --color-brand-soft: var(--color-brand-soft);
+  --color-brand-soft-text: var(--color-brand-soft-text);
+  --color-on-primary: var(--color-on-primary);
+  --color-secondary: var(--color-secondary);
+  --color-tertiary: var(--color-tertiary);
+  --color-code-surface: var(--color-code-surface);
+  --color-code-surface-bar: var(--color-code-surface-bar);
+  --color-code-text: var(--color-code-text);
+  --color-code-muted: var(--color-code-muted);
+  --color-neutral: var(--color-neutral);
+  --color-error: var(--color-error);
+
+  --color-kpi-mint-bg: var(--color-kpi-mint-bg);
+  --color-kpi-mint-tile: var(--color-kpi-mint-tile);
+  --color-kpi-mint-text: var(--color-kpi-mint-text);
+  --color-kpi-peach-bg: var(--color-kpi-peach-bg);
+  --color-kpi-peach-tile: var(--color-kpi-peach-tile);
+  --color-kpi-peach-text: var(--color-kpi-peach-text);
+  --color-kpi-cream-bg: var(--color-kpi-cream-bg);
+  --color-kpi-cream-tile: var(--color-kpi-cream-tile);
+  --color-kpi-cream-text: var(--color-kpi-cream-text);
+  --color-kpi-sky-bg: var(--color-kpi-sky-bg);
+  --color-kpi-sky-tile: var(--color-kpi-sky-tile);
+  --color-kpi-sky-text: var(--color-kpi-sky-text);
+
+  --color-status-published: var(--color-status-published);
+  --color-status-approved: var(--color-status-approved);
+  --color-status-draft: var(--color-status-draft);
+  --color-status-review: var(--color-status-review);
+  --color-status-error: var(--color-status-error);
+  --color-status-missing: var(--color-status-missing);
+
+  --color-login-stage-bg: var(--color-login-stage-bg);
+  --color-char-slate: var(--color-char-slate);
+  --color-char-coral: var(--color-char-coral);
+  --color-char-graphite: var(--color-char-graphite);
+  --color-char-ochre: var(--color-char-ochre);
+
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-card: 20px;
+  --radius-modal: 24px;
+  --radius-full: 9999px;
+
+  --shadow-resting: var(--shadow-resting);
+  --shadow-hover: var(--shadow-hover);
+  --shadow-floating: var(--shadow-floating);
+  --shadow-modal: var(--shadow-modal);
+  --shadow-cta-glow: var(--shadow-cta-glow);
+
+  --ease-spring-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tactile-snap: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Base Body & Theme Cross-Fade */
+html,
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-canvas);
+  color: var(--color-text-primary);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+/* Accessible Keyboard Focus Rings (ABB Red Glow) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.theme-transition {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Sleek Thin Scrollbars (Zero unstyled browser scrollbars) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-strong);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-text-muted);
+}
+
+/* Soft Diagonal Skeleton Shimmer */
+@keyframes cd-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.cd-skeleton {
+  background: linear-gradient(
+    115deg,
+    var(--color-surface-subtle) 25%,
+    var(--color-surface-hover) 50%,
+    var(--color-surface-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: cd-shimmer 1.6s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

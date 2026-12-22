@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Modules.Common.Infrastructure\Modules.Common.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules.LocalizationAi.Domain\Modules.LocalizationAi.Domain.csproj" />
+    <ProjectReference Include="..\Modules.LocalizationAi.Features\Modules.LocalizationAi.Features.csproj" />
+    <ProjectReference Include="..\Modules.LocalizationAi.PublicApi\Modules.LocalizationAi.PublicApi.csproj" />
+    <ProjectReference Include="..\..\ContentCatalog\Modules.ContentCatalog.PublicApi\Modules.ContentCatalog.PublicApi.csproj" />
+    <ProjectReference Include="..\..\ActivityAudit\Modules.ActivityAudit.PublicApi\Modules.ActivityAudit.PublicApi.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
+    <PackageReference Include="OllamaSharp" />
+    <PackageReference Include="OpenAI" />
+  </ItemGroup>
+</Project>
+

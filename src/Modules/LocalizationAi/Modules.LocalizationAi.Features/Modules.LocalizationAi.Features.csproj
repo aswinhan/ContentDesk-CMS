@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Modules.Common.API\Modules.Common.API.csproj" />
+    <ProjectReference Include="..\..\..\Common\Modules.Common.Application\Modules.Common.Application.csproj" />
+    <ProjectReference Include="..\Modules.LocalizationAi.Domain\Modules.LocalizationAi.Domain.csproj" />
+    <ProjectReference Include="..\Modules.LocalizationAi.PublicApi\Modules.LocalizationAi.PublicApi.csproj" />
+    <ProjectReference Include="..\..\ContentCatalog\Modules.ContentCatalog.PublicApi\Modules.ContentCatalog.PublicApi.csproj" />
+    <ProjectReference Include="..\..\ActivityAudit\Modules.ActivityAudit.PublicApi\Modules.ActivityAudit.PublicApi.csproj" />
+  </ItemGroup>
+</Project>

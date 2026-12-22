@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Common\Modules.Common.Application\Modules.Common.Application.csproj" />
+    <ProjectReference Include="..\..\src\Common\Modules.Common.Domain\Modules.Common.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\ActivityAudit\Modules.ActivityAudit.Domain\Modules.ActivityAudit.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\ActivityAudit\Modules.ActivityAudit.Features\Modules.ActivityAudit.Features.csproj" />
+    <ProjectReference Include="..\..\src\Modules\ContentCatalog\Modules.ContentCatalog.Domain\Modules.ContentCatalog.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\ContentCatalog\Modules.ContentCatalog.Features\Modules.ContentCatalog.Features.csproj" />
+    <ProjectReference Include="..\..\src\Modules\ContentCatalog\Modules.ContentCatalog.Infrastructure\Modules.ContentCatalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\ContentCatalog\Modules.ContentCatalog.PublicApi\Modules.ContentCatalog.PublicApi.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Delivery\Modules.Delivery.Domain\Modules.Delivery.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Delivery\Modules.Delivery.Infrastructure\Modules.Delivery.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\IdentityAccess\Modules.IdentityAccess.Domain\Modules.IdentityAccess.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\IdentityAccess\Modules.IdentityAccess.Features\Modules.IdentityAccess.Features.csproj" />
+    <ProjectReference Include="..\..\src\Modules\LocalizationAi\Modules.LocalizationAi.Domain\Modules.LocalizationAi.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\LocalizationAi\Modules.LocalizationAi.Infrastructure\Modules.LocalizationAi.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\LocalizationAi\Modules.LocalizationAi.PublicApi\Modules.LocalizationAi.PublicApi.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Workspace\Modules.Workspace.Domain\Modules.Workspace.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\SystemOperations\Modules.SystemOperations.Domain\Modules.SystemOperations.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\SystemOperations\Modules.SystemOperations.Features\Modules.SystemOperations.Features.csproj" />
+    <ProjectReference Include="..\..\src\Modules\SystemOperations\Modules.SystemOperations.Infrastructure\Modules.SystemOperations.Infrastructure.csproj" />
+
+    <ProjectReference Include="..\..\src\Modules\Workspace\Modules.Workspace.Features\Modules.Workspace.Features.csproj" />
+  </ItemGroup>
+</Project>

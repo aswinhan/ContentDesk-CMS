@@ -1,0 +1,57 @@
+// System packages
+global using System;
+global using System.Collections.Generic;
+global using System.Diagnostics.CodeAnalysis;
+global using System.IO;
+global using System.IO.Compression;
+global using System.Linq;
+global using System.Net;
+global using System.Net.Http;
+global using System.Net.Http.Headers;
+global using System.Net.Http.Json;
+global using System.Text;
+global using System.Text.Json;
+global using System.Text.Json.Nodes;
+global using System.Threading;
+global using System.Threading.Tasks;
+
+// Microsoft packages
+global using Microsoft.AspNetCore.DataProtection;
+global using Microsoft.AspNetCore.Hosting;
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.AspNetCore.Mvc.Testing;
+global using Microsoft.Data.SqlClient;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.AI;
+global using Microsoft.Extensions.Caching.Distributed;
+global using Microsoft.Extensions.Caching.Hybrid;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.DependencyInjection.Extensions;
+global using Microsoft.Extensions.Diagnostics.HealthChecks;
+
+// 3rd-party packages
+global using ClosedXML.Excel;
+global using Shouldly;
+global using StackExchange.Redis;
+global using Testcontainers.MsSql;
+global using Testcontainers.Redis;
+global using Xunit;
+
+// Internal packages
+global using Modules.ActivityAudit.Infrastructure.Persistence;
+global using Modules.Common.Application.Abstractions.Jobs;
+global using Modules.SystemOperations.Infrastructure.Jobs;
+global using Modules.SystemOperations.Infrastructure.Persistence;
+
+global using ContentDesk.Host.Initialization;
+global using Modules.Common.API.Results;
+global using Modules.Common.Application.Abstractions.Security;
+global using Modules.Common.Domain.Primitives;
+global using Modules.ContentCatalog.Infrastructure.Persistence;
+global using Modules.Delivery.Infrastructure.Persistence;
+global using Modules.Delivery.Infrastructure.Services;
+global using Modules.LocalizationAi.Infrastructure.Persistence;
+global using Modules.LocalizationAi.Infrastructure.Services;
+global using Modules.Workspace.Domain.Entities;
+global using Modules.Workspace.Infrastructure.Persistence;

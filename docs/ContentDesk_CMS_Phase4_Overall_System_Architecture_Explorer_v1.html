@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContentDesk CMS — Overall System Architecture Explorer</title>
+
+  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --canvas: #F0F2F4;
+      --surface: #FFFFFF;
+      --subtle: #F4F5F7;
+      --hover: #EAECEF;
+      --border: #E2E6EC;
+      --border-strong: #CBD3DF;
+      --text: #14171A;
+      --secondary: #5B6370;
+      --muted: #87909E;
+      --red: #E0000D;
+      --red-hover: #C2000B;
+      --red-soft: #FDECEF;
+      --red-text: #B8000A;
+      --mint-bg: #DCF1EC;
+      --mint-text: #0F766E;
+      --sky-bg: #E1E9FB;
+      --sky-text: #2B59C3;
+      --peach-bg: #FBE5DA;
+      --peach-text: #C25632;
+      --cream-bg: #F9EECA;
+      --cream-text: #A16207;
+      --dot: rgba(20, 23, 26, 0.085);
+      --shadow-bar: 0 2px 12px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-card: 0 10px 30px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.04);
+    }
+
+    html[data-theme="dark"] {
+      --canvas: #131518;
+      --surface: #1B1E23;
+      --subtle: #23272F;
+      --hover: #2B303A;
+      --border: #2A2F38;
+      --border-strong: #3A414E;
+      --text: #E6EAF0;
+      --secondary: #9CA4B2;
+      --muted: #6E7785;
+      --red: #E52B36;
+      --red-hover: #F2444F;
+      --red-soft: #331A1D;
+      --red-text: #FF8A91;
+      --mint-bg: #172725;
+      --mint-text: #6CE5D5;
+      --sky-bg: #192233;
+      --sky-text: #94B9FA;
+      --peach-bg: #2A1F1C;
+      --peach-text: #F7B494;
+      --cream-bg: #282317;
+      --cream-text: #F5CE6E;
+      --dot: rgba(230, 234, 240, 0.065);
+      --shadow-bar: 0 4px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --shadow-card: 0 14px 40px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      background-color: var(--canvas);
+      color: var(--text);
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      padding: 10px 12px 12px 12px;
+      gap: 10px;
+    }
+
+    .floating-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-bar);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .btn-soft {
+      background: var(--subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+    .btn-soft:hover { background: var(--hover); }
+    .btn-soft:active { transform: scale(0.97); }
+
+    .btn-soft-active {
+      background: var(--red-soft);
+      color: var(--red-text);
+      border: 1px solid var(--red);
+    }
+
+    .btn-abb {
+      background: var(--red);
+      color: #FFFFFF;
+      border: 1px solid transparent;
+      border-radius: 9999px;
+      box-shadow: 0 4px 14px rgba(224, 0, 13, 0.22);
+      transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    .btn-abb:hover {
+      background: var(--red-hover);
+      box-shadow: 0 6px 18px rgba(224, 0, 13, 0.30);
+    }
+    .btn-abb:active { transform: scale(0.97); }
+
+    .workspace-row {
+      flex: 1;
+      display: flex;
+      gap: 10px;
+      min-height: 0;
+      position: relative;
+    }
+
+    .viewport-card {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background-color: var(--canvas);
+      background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .viewport-card.dragging { cursor: grabbing; }
+
+    .svg-transform {
+      transform-origin: center center;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-transform svg {
+      display: block;
+      width: 1920px;
+      height: 1140px;
+      border-radius: 22px;
+      box-shadow: 0 22px 54px rgba(16, 24, 40, 0.12), 0 4px 14px rgba(16, 24, 40, 0.05);
+    }
+
+    html[data-theme="dark"] .svg-transform svg {
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    /* Interactive Clickable Cards — ALWAYS 100% Full Opacity & Full Color */
+    .arch-node {
+      cursor: pointer;
+    }
+    .arch-node .node-ring {
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+    .arch-node:hover .node-ring {
+      opacity: 0.45;
+    }
+    .arch-node.is-selected .node-ring {
+      opacity: 1;
+    }
+
+    /* Right-Hand Technical Inspector Drawer */
+    .inspector-drawer {
+      width: 360px;
+      max-width: 92vw;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .inspector-drawer.closed { display: none; }
+
+    .inspector-scroll {
+      overflow-y: auto;
+      padding: 16px;
+      flex: 1;
+    }
+    .inspector-scroll::-webkit-scrollbar { width: 6px; }
+    .inspector-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+
+    /* Toast Notifications */
+    .toast-stack {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-card {
+      pointer-events: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 11px 16px;
+      box-shadow: 0 12px 32px rgba(16, 24, 40, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 960px) {
+      .inspector-drawer {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        bottom: 8px;
+        z-index: 40;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP FLOATING TOOLBAR -->
+    <header class="floating-bar px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Left: Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: var(--red);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold leading-tight truncate">ContentDesk CMS</div>
+          <div class="text-[11px] font-medium leading-tight truncate" style="color: var(--muted);">Overall System Architecture — Pictorial Interactive Blueprint</div>
+        </div>
+      </div>
+
+      <!-- Right: Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Pan / Zoom Group -->
+        <div class="flex items-center rounded-full p-0.5" style="background: var(--subtle); border: 1px solid var(--border);">
+          <button id="zoom-out" type="button" class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold cursor-pointer hover:opacity-75" title="Zoom Out">−</button>
+          <button id="zoom-reset" type="button" class="px-2 h-7 text-xs font-semibold tabular-nums cursor-pointer hover:opacity-75" title="Reset 100%">100%</button>
+          <button id="zoom-in" type="button" class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold cursor-pointer hover:opacity-75" title="Zoom In">+</button>
+          <button id="zoom-fit" type="button" class="px-2.5 h-7 rounded-full text-xs font-semibold cursor-pointer hover:opacity-75" style="border-left: 1px solid var(--border);" title="Fit Diagram to Screen">Fit</button>
+        </div>
+
+        <!-- Flow Animation Toggle -->
+        <button id="flow-toggle" type="button" class="btn-soft btn-soft-active px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Toggle Animated Directional Flow Dots">
+          <span class="w-2 h-2 rounded-full" style="background: var(--red);"></span>
+          <span id="flow-label">Flow: On</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" type="button" class="btn-soft px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Toggle Light / Soft Dark Mode">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+          <span id="theme-label">Soft Dark</span>
+        </button>
+
+        <!-- Download Resolved-Hex SVG -->
+        <button id="download-svg" type="button" class="btn-soft px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Download Standalone SVG with Resolved Hex Colors">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Download .SVG</span>
+        </button>
+
+        <!-- Export 4K PNG -->
+        <button id="export-png" type="button" class="btn-abb px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Export 3840 × 2280 4K PNG">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          <span id="export-png-label">Export 4K PNG</span>
+        </button>
+
+        <!-- Inspector Toggle -->
+        <button id="inspector-toggle" type="button" class="btn-soft px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Toggle Technical Inspector Drawer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <span>Inspector</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE: FULL-COLOR PICTORIAL SVG CANVAS + TECHNICAL INSPECTOR DRAWER -->
+    <div class="workspace-row">
+      <main id="viewport" class="viewport-card">
+        <div id="svg-transform" class="svg-transform">
+          <div id="svg-mount"></div>
+        </div>
+      </main>
+
+      <!-- Collapsible Right-Hand Technical Inspector Drawer -->
+      <aside id="inspector-drawer" class="inspector-drawer closed" aria-label="Technical Inspector">
+        <div class="px-4 py-3 flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--border);">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="insp-icon-box" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"></div>
+            <div class="min-w-0">
+              <div id="insp-layer" class="text-[10px] font-bold uppercase tracking-wider truncate">LAYER</div>
+              <div id="insp-title" class="text-sm font-extrabold truncate">Select a Block</div>
+            </div>
+          </div>
+          <button id="insp-close" type="button" class="w-7 h-7 rounded-full flex items-center justify-center text-base font-bold cursor-pointer"
+                  style="background: var(--subtle); color: var(--secondary);" aria-label="Close inspector">×</button>
+        </div>
+        <div id="insp-body" class="inspector-scroll space-y-4 text-xs"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. RESOLVED HEX THEME PALETTES (ZERO CSS VAR() IN EXPORTED SVGs)
+      // =========================================================================
+      const PALETTES = {
+        light: {
+          canvas: '#F0F2F4',
+          surface: '#FFFFFF',
+          well: '#F4F5F7',
+          border: '#E2E6EC',
+          borderStrong: '#CBD3DF',
+          zoneStroke: '#C5CDD8',
+          text: '#14171A',
+          secondary: '#5B6370',
+          muted: '#87909E',
+          red: '#E0000D',
+          redSoft: '#FDECEF',
+          redBorder: '#F5C3C7',
+          redText: '#B8000A',
+          mintBg: '#DCF1EC',
+          mintBorder: '#B3DFD4',
+          mintText: '#0F766E',
+          skyBg: '#E1E9FB',
+          skyBorder: '#C0D2F5',
+          skyText: '#2B59C3',
+          peachBg: '#FBE5DA',
+          peachBorder: '#F0C7B3',
+          peachText: '#C25632',
+          creamBg: '#F9EECA',
+          creamBorder: '#E8D594',
+          creamText: '#A16207',
+          neutralPill: '#EAECEF',
+          neutralText: '#334155',
+          lineDark: '#475569',
+          lineRed: '#E0000D',
+          lineMint: '#0F766E',
+          linePeach: '#C25632',
+          lineSky: '#2B59C3',
+          shadowOpacity: '0.06'
+        },
+        dark: {
+          canvas: '#131518',
+          surface: '#1B1E23',
+          well: '#23272F',
+          border: '#2A2F38',
+          borderStrong: '#3A414E',
+          zoneStroke: '#363C47',
+          text: '#E6EAF0',
+          secondary: '#9CA4B2',
+          muted: '#6E7785',
+          red: '#E52B36',
+          redSoft: '#331A1D',
+          redBorder: '#5E282E',
+          redText: '#FF8A91',
+          mintBg: '#172725',
+          mintBorder: '#264540',
+          mintText: '#6CE5D5',
+          skyBg: '#192233',
+          skyBorder: '#2A3A59',
+          skyText: '#94B9FA',
+          peachBg: '#2A1F1C',
+          peachBorder: '#4A332D',
+          peachText: '#F7B494',
+          creamBg: '#282317',
+          creamBorder: '#473C24',
+          creamText: '#F5CE6E',
+          neutralPill: '#2B303A',
+          neutralText: '#CBD5E1',
+          lineDark: '#9CA4B2',
+          lineRed: '#F03A45',
+          lineMint: '#6CE5D5',
+          linePeach: '#F7B494',
+          lineSky: '#94B9FA',
+          shadowOpacity: '0.32'
+        }
+      };
+
+      // =========================================================================
+      // 2. INLINE VECTOR ICONS (LUCIDE-STYLE 24x24 PATHS)
+      // =========================================================================
+      const ICONS = {
+        users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+        server: '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>',
+        globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+        gateway: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+        key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+        folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+        fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+        history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+        send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+        hardDrive: '<line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>',
+        sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+        shieldCheck: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+        zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>',
+        database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+        webhook: '<path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/>',
+        layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+        lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+        activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+        box: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>'
+      };
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================================
+      // 3. TECHNICAL INSPECTOR CATALOG (CLICK ANY CARD FOR FULL SPECS)
+      // =========================================================================
+      const SPECS = {
+        'users': {
+          layer: 'Zone 01 · Clients', title: 'Internal Users (@in.abb.com)', icon: 'users', tone: 'sky',
+          plain: 'Internal ABB employees sign in using their corporate email paired with a dedicated platform password stored in SQL Server—no external Google, GitHub, or Microsoft SSO.',
+          io: ['Email + Platform Password', 'In-Memory JWT + Refresh Cookie'],
+          specs: [
+            '6 Roles: Admin, Manager, Content Editor, Localization Reviewer, Developer, Read-Only Viewer',
+            '22 live permission toggles + per-user Project › Environment › Container › Locale scope',
+            'Self-sign-up defaults to Read-Only Viewer with 0 visible projects until Admin promotion',
+            'Admin-assisted one-time temporary password reset (zero SMTP dependency in v1)'
+          ]
+        },
+        'spa': {
+          layer: 'Zone 01 · Frontend', title: 'React 19 SPA Frontend', icon: 'monitor', tone: 'sky',
+          plain: 'Modern, responsive single-page application implementing all 16 screens and 6 safety modals in Soft Industrial Clarity (Light & Soft Dark Mode).',
+          io: ['User Actions', 'Typed /api/v1/* REST Calls'],
+          specs: [
+            'React 19.3 + TypeScript 5 (strict) + Vite 8 (Rolldown) + Tailwind CSS v4 + pnpm',
+            'TanStack Query v5 (~1.5s job polling), Zustand v5, React Router v8, RHF + Zod v4',
+            'Tiptap v3 (sanitized HTML), TanStack Table, Motion, Radix UI, Lucide, DOMPurify, diff',
+            'MSW Mock-First strategy (VITE_USE_MOCKS=true → false) + client Rule QA (120ms debounce)'
+          ]
+        },
+        'nginx': {
+          layer: 'Zone 01 · Edge Proxy', title: 'Nginx / Ingress Reverse Proxy', icon: 'server', tone: 'neutral',
+          plain: 'Serves the static Vite bundle and proxies /api/* on the exact same origin so HttpOnly SameSite=Strict refresh cookies transmit securely.',
+          io: ['HTTPS Traffic', 'SPA Assets + /api/* Upstream'],
+          specs: [
+            'SPA fallback routing to index.html (no-cache index.html, immutable hashed assets)',
+            'Same-origin routing eliminates third-party cookie issues for SameSite=Strict',
+            'Security headers: HSTS, X-Frame-Options: DENY, X-Content-Type-Options: nosniff, strict CORS',
+            'Origin-header CSRF verification on /auth/refresh and /auth/logout'
+          ]
+        },
+        'consumers': {
+          layer: 'Zone 01 · Consumers', title: 'Consuming Applications', icon: 'globe', tone: 'mint',
+          plain: 'Internal ABB digital products (Zelda, GoSelect, Servo) consume live localized text and SVG diagrams without redeploying code when releases flip.',
+          io: ['GET .../env/production/...', 'Localized JSON + SVG URLs'],
+          specs: [
+            'Stable Production Alias endpoint: GET /api/v1/delivery/projects/{pSlug}/env/production/containers/{cSlug}',
+            'Supports ?format=detailed (default) and ?format=flat with ETag 304 Not Modified',
+            'Automatic en-US fallback for any missing or empty StaticText or SVG variant',
+            'Receives replay-resistant HMAC-SHA256 webhook pings on alias swaps & hotfixes'
+          ]
+        },
+        'apim': {
+          layer: 'Zone 01 · API Gateway', title: 'Azure API Management (APIM)', icon: 'gateway', tone: 'sky',
+          plain: 'Optional enterprise API gateway exposing the Delivery API with clean OpenAPI 3.0 contracts and per-token rate limiting.',
+          io: ['Bearer Token Requests', 'Validated Upstream Calls'],
+          specs: [
+            'OpenApiVersionRewriteMiddleware rewrites .NET 10 OpenAPI 3.1 / 3.0.4 → 3.0.3',
+            'RemoveJsonPatchContentTypeFilter strips application/json-patch+json for clean import',
+            'Per-API-token sliding window rate limits + TLS termination'
+          ]
+        },
+        'common': {
+          layer: 'Zone 02 · Common Layer', title: 'Common Foundation & Custom CQRS', icon: 'layers', tone: 'neutral',
+          plain: '4 shared kernel projects powering all 7 business modules with a zero-license ~100-line CQRS dispatcher and exception-free Result<T> pattern.',
+          io: ['HTTP Command / Query', 'Result<T> / ProblemDetails'],
+          specs: [
+            '4 Projects: Common.API, Common.Application, Common.Domain, Common.Infrastructure',
+            'Custom ISender + IPipelineBehavior<,> avoids MediatR 13+ dual-licensing restrictions',
+            'Ordered Pipeline: LoggingAndTiming → ScopeAuthorization → FluentValidation → Sealed Handler',
+            'Minimal API IEndpoint auto-discovery + RFC 7807 ProblemDetails (zero ApiResponse<object>)'
+          ]
+        },
+        'mod-identity': {
+          layer: 'Zone 02 · Module 01', title: 'IdentityAccess ([identity])', icon: 'key', tone: 'sky',
+          plain: 'Handles internal @in.abb.com database login, rotating HttpOnly refresh cookies with FamilyId reuse detection, and Two-Layer RBAC.',
+          io: ['Auth & RBAC Commands', '[identity] Schema (8 Tables)'],
+          specs: [
+            'Tables: AllowedEmailDomains, UserAccounts, RefreshTokens, RoleDefinitions, PermissionDefinitions, RolePermissions, UserAccessScopes, UserPermissionOverrides',
+            'Replaying a revoked refresh cookie immediately revokes the entire FamilyId → 401',
+            'Compiled FrozenSet<string> permissions cached in HybridCache (evicted on reset/demote)'
+          ]
+        },
+        'mod-workspace': {
+          layer: 'Zone 02 · Module 02', title: 'Workspace ([workspace])', icon: 'folder', tone: 'mint',
+          plain: 'Owns the 4-level hierarchy (Project → Environment → Container), locked en-US base locales, async cloning, and Active Production alias switching.',
+          io: ['Hierarchy & Release Commands', '[workspace] Schema (4 Tables)'],
+          specs: [
+            'Tables: SupportedLocales (en-US locked), Projects (ActiveProductionEnvironmentId), ProjectEnvironments, Containers',
+            'Unique filtered indexes (WHERE IsDeleted = 0) enforce unique names within parent scope',
+            'Pre-Flight Gate blocks Active Production switch unless 0 Rule QA errors & 100% LQA approval'
+          ]
+        },
+        'mod-catalog': {
+          layer: 'Zone 02 · Module 03', title: 'ContentCatalog ([catalog])', icon: 'fileText', tone: 'red',
+          plain: 'Manages StaticText keys, XXE-safe SQL-stored SVG images (zero AI), ClosedXML additive Excel roundtrips, and fast SqlBulkCopy cloning.',
+          io: ['Authoring / Excel / SVG', '[catalog] Schema (7 Tables)'],
+          specs: [
+            'Case-insensitive uniqueness on (ContainerId, KeyIdentifier) for StaticText and SVG keys',
+            'O(n) BINARY(32) ValueHash additive Excel diff: +New, Skipped, Conflicts, 0 Deleted',
+            'SVG uploads enforce DtdProcessing.Prohibit, XmlResolver=null, HtmlSanitizer & SHA-256'
+          ]
+        },
+        'mod-audit': {
+          layer: 'Zone 02 · Module 04', title: 'ActivityAudit ([audit])', icon: 'history', tone: 'peach',
+          plain: 'Pure leaf-sink module maintaining an append-only, SHA-256 hash-chained audit ledger with strict Project/Environment scope filtering.',
+          io: ['All 6 Module Events', '[audit].[AuditLogEntries]'],
+          specs: [
+            'Zero outbound module dependencies; receives events via IActivityAuditPublicApi',
+            'CurrentHash = SHA256(PreviousHash + CanonicalEventPayload); secret fields auto-redacted',
+            'Keyset cursor pagination (OccurredAtUtc DESC, SequenceNumber DESC) for O(log N) seeks'
+          ]
+        },
+        'mod-delivery': {
+          layer: 'Zone 02 · Module 05', title: 'Delivery ([delivery])', icon: 'send', tone: 'mint',
+          plain: 'Serves the live Production Alias REST API, lean v1 developer exports (.json, .xlsx, SVG .zip), SHA-256 API tokens, and HMAC webhooks.',
+          io: ['Alias GET / Exports', '[delivery] Schema (4 Tables)'],
+          specs: [
+            'Tables: ApiAccessTokens, WebhookSubscriptions, WebhookAllowedHosts, WebhookDeliveryAttempts',
+            'Bearer tokens compared via CryptographicOperations.FixedTimeEquals; lock-free 30s hit flush',
+            'Excel .xlsx export leaves blank target cells empty by default (opt-in fallback checkbox)'
+          ]
+        },
+        'mod-sysops': {
+          layer: 'Zone 02 · Module 06', title: 'SystemOperations ([sysops])', icon: 'hardDrive', tone: 'cream',
+          plain: 'Runs background Channel<Guid> jobs, automated Daily/Weekly ZSTD .bak backups with sp_getapplock, and SQL-persisted Data Protection keys.',
+          io: ['Async Jobs & Schedules', '[sysops] Schema (4 Tables)'],
+          specs: [
+            'Tables: BackgroundJobs, DatabaseBackupSchedules, DatabaseBackupRecords, DataProtectionKeys',
+            'Filename regex ^[A-Za-z0-9_-]{1,80}\\.bak$ + Path.GetFullPath traversal guard',
+            'Audited restore executes SINGLE_USER WITH ROLLBACK IMMEDIATE and WITH REPLACE'
+          ]
+        },
+        'mod-ai': {
+          layer: 'Zone 02 · Module 07', title: 'LocalizationAi ([ai])', icon: 'sparkles', tone: 'red',
+          plain: 'Governs the single Admin-locked AI provider, Hybrid Global + Project Glossary & Translation Memory, deterministic Rule QA, and LQA Queue.',
+          io: ['StaticText Batches', '[ai] Schema (4 Tables)'],
+          specs: [
+            'Tables: AiProviderConfigurations (singleton), GlossaryTerms, TranslationMemoryEntries, LqaReviewDecisions',
+            'Internal ~140-line C# Aho-Corasick trie with Unicode/Greek boundaries (zero 3rd-party dep)',
+            'All AI drafts land in LQA Review Queue—silent auto-publishing is permanently disabled'
+          ]
+        },
+        'mod-boundary': {
+          layer: 'Zone 02 · Architecture Guard', title: 'Boundary & Code Standards', icon: 'shieldCheck', tone: 'neutral',
+          plain: 'Compile-time and build-time NetArchTest rules guaranteeing strict modular monolith isolation across all 38 projects.',
+          io: ['Build / PR Gate', 'Zero Boundary Drift'],
+          specs: [
+            'Modules may only reference another module’s *.PublicApi assembly (zero internal refs)',
+            'Zero cross-schema EF Core navigation properties; sealed handlers & validators enforced',
+            'Central Package Management (CPM), ImplicitUsings=disable, 4-section alphabetical GlobalUsings.cs'
+          ]
+        },
+        'ai-pipeline': {
+          layer: 'Zone 02 · AI Engine', title: '5-Stage Deterministic AI & Rule QA Pipeline', icon: 'sparkles', tone: 'red',
+          plain: 'Wraps the LLM in deterministic C# guardrails so engineering symbols (π, λ, Ω, Δ), placeholders, and ABB brand terms are never corrupted.',
+          io: ['en-US StaticText', 'Verified AiDraft / NeedsReview'],
+          specs: [
+            'Stage 1: Exact SHA-256 Translation Memory lookup ($0 instant reuse, ProjectOverride > Global)',
+            'Stage 2: Internal O(n+m+z) Aho-Corasick Glossary scan (NonTranslatable / Approved / Forbidden)',
+            'Stage 3: ReadOnlySpan<char> + SearchValues masks HTML, {vars}, π/λ/Ω/Δ → ⟦T0⟧ markers',
+            'Stage 4–5: Structured LLM call + 1 auto-repair retry @ Temp=0 → Rule QA (MaxLength = Warning)'
+          ]
+        },
+        'hybridcache': {
+          layer: 'Zone 02 · Runtime', title: '.NET 10 HybridCache (L1 Memory)', icon: 'zap', tone: 'sky',
+          plain: 'In-process L1 cache delivering sub-millisecond Delivery API reads and O(1) RBAC permission checks with instant tag-based eviction.',
+          io: ['Hot Read Keys', 'FrozenSet / FrozenDictionary'],
+          specs: [
+            'MaximumPayloadBytes raised to 8–16 MB for large containers with inline SVG XML',
+            'Tag-based invalidation (RemoveByTagAsync) on Active Production alias switch or hotfix',
+            'Zero external Redis dependency in v1; plug in Redis L2 later via 1 DI line'
+          ]
+        },
+        'scheduler': {
+          layer: 'Zone 02 · Runtime', title: 'Backup Scheduler (sp_getapplock)', icon: 'clock', tone: 'cream',
+          plain: 'Automated PeriodicTimer worker executing Daily or Weekly SQL Server 2025 ZSTD backups safely across single or multi-replica deployments.',
+          io: ['IST Schedule Trigger', 'ZSTD .bak + Pruning'],
+          specs: [
+            'Acquires SQL Server sp_getapplock so multiple replicas never fire duplicate 02:00 AM jobs',
+            'BACKUP DATABASE ... WITH FORMAT, INIT, COMPRESSION (ALGORITHM = ZSTD, LEVEL = LOW)',
+            'Auto-prunes oldest snapshots beyond Admin-configured RetentionCount'
+          ]
+        },
+        'workers': {
+          layer: 'Zone 02 · Runtime', title: 'Channel<Guid> Async Workers', icon: 'cpu', tone: 'peach',
+          plain: 'Lightweight in-process .NET Channels running heavy cloning, Batch AI, and resilient webhook delivery without RabbitMQ or SignalR overhead.',
+          io: ['202 Accepted JobId', 'Live SQL Progress %'],
+          specs: [
+            'Executes CloneEnvironment, DuplicateProject, DuplicateContainer, and BatchAiTranslation',
+            'SemaphoreSlim(4–6) guards corporate AI TPM quotas; React polls GET /jobs/{id} every 1.5s',
+            'Dispatches outbound webhooks via IHttpClientFactory + AddStandardResilienceHandler()'
+          ]
+        },
+        'telemetry': {
+          layer: 'Zone 02 · Platform', title: 'Hosting, Aspire & OpenTelemetry', icon: 'activity', tone: 'neutral',
+          plain: 'Unified local orchestration via .NET Aspire and full production observability via OpenTelemetry traces, metrics, and health probes.',
+          io: ['Service Defaults', 'Traces, Metrics & Health'],
+          specs: [
+            '.NET Aspire AppHost spins up Host + SQL Server 2025 container + Vite dev server together',
+            'OpenTelemetry correlates HTTP, CQRS, Jobs, Webhooks & Audit via CorrelationId + TraceId',
+            '/health/live (process) & /health/ready (SQL 2025 + writable /var/backups/contentdesk)'
+          ]
+        },
+        'sql': {
+          layer: 'Zone 03 · Database', title: 'SQL Server 2025 (ContentDeskDb)', icon: 'database', tone: 'mint',
+          plain: 'Single physical database partitioned into 7 isolated module schemas so one atomic .bak snapshot captures text, inline SVGs, RBAC, and audit logs.',
+          io: ['7 Independent DbContexts', 'Compat 170 Storage'],
+          specs: [
+            '7 Schemas: [identity], [workspace], [catalog], [ai], [delivery], [audit], [sysops]',
+            '7 separate __EFMigrationsHistory_<Module> tables + EF Core 10 Named Query Filters',
+            'RCSI + Accelerated Database Recovery (ADR) + SQL Server 2025 Optimized Locking',
+            'Native json columns for QA flags/diffs; NVARCHAR(MAX) for Unicode text & sanitized SVGs'
+          ]
+        },
+        'bak-vol': {
+          layer: 'Zone 03 · Storage', title: 'Shared Persistent Backup Volume', icon: 'hardDrive', tone: 'cream',
+          plain: 'Persistent Docker / Azure Files / NFS volume mounted by both SQL Server 2025 and ContentDesk.Host for atomic ZSTD backup storage.',
+          io: ['SQL ZSTD Writes', 'API Downloads & Pruning'],
+          specs: [
+            'Mount path: /var/backups/contentdesk with matched non-root read/write group permissions',
+            'ZSTD (LEVEL = LOW) achieves ~30–50% tighter snapshots than legacy MS_XPRESS',
+            'Monitored by /health/ready and freshness alerts (>26h Daily / >8d Weekly)'
+          ]
+        },
+        'ai-provider': {
+          layer: 'Zone 03 · External AI', title: 'Admin-Locked AI Provider', icon: 'sparkles', tone: 'red',
+          plain: 'Single centrally governed LLM endpoint configured exclusively by Admin; regular users never see or switch AI models.',
+          io: ['Masked [Tn] Prompts', 'Structured Draft JSON'],
+          specs: [
+            'Unified Microsoft.Extensions.AI (IChatClient) supporting Azure OpenAI, OpenAI, Gemini',
+            'OllamaSharp drop-in local IChatClient for offline development with zero cloud spend',
+            'API key encrypted at rest via SQL-persisted ASP.NET Core Data Protection key ring'
+          ]
+        },
+        'webhooks': {
+          layer: 'Zone 03 · Integrations', title: 'Outbound Webhook Receivers', icon: 'webhook', tone: 'peach',
+          plain: 'Downstream corporate apps receiving replay-resistant HMAC-SHA256 notifications on live releases, hotfixes, and imports.',
+          io: ['Signed HTTPS POST', '200 OK / Retry Log'],
+          specs: [
+            'Events: production.alias_switched, hotfix.applied, import.completed, lqa.approved, environment.cloned',
+            'Header: X-ContentDesk-Signature: t={unixTs},v1={hexHmacSha256(secret, "{ts}.{body}")}',
+            'SSRF Defense: HTTPS + Admin host allowlist + DNS check (blocks 169.254.169.254) + no redirects'
+          ]
+        },
+        'redis': {
+          layer: 'Zone 03 · Future Scale', title: 'Future Scale: Redis / Valkey (L2)', icon: 'layers', tone: 'sky',
+          plain: 'Optional v2 distributed L2 cache slot that plugs cleanly into .NET 10 HybridCache when scaling across multiple container replicas.',
+          io: ['HybridCache L2', 'Shared Multi-Node Cache'],
+          specs: [
+            'Enabled via 1 DI line: AddStackExchangeRedisCache + connection string in Key Vault',
+            'Pair with short L1 LocalCacheExpiration (1–2 min) to bound cross-node staleness'
+          ]
+        },
+        'cicd-1': {
+          layer: 'Zone 04 · CI/CD Stage 1', title: '1. Validate & Test (PR Gate)', icon: 'checkCircle', tone: 'sky',
+          plain: 'Automated pull-request quality gate verifying locked dependencies, architecture boundaries, unit tests, and real SQL Server 2025 integration tests.',
+          io: ['Pull Request', 'Verified Green Build'],
+          specs: [
+            'Backend: dotnet restore --locked-mode → build -warnaserror → Arch/Unit/Testcontainers SQL 2025',
+            'Frontend: pnpm install --frozen-lockfile → tsc --noEmit → lint + raw-hex guard → Vitest + Playwright (MSW)',
+            'Security: dotnet vulnerable scan, pnpm audit, Gitleaks, OpenAPI 3.0 spec artifact'
+          ]
+        },
+        'cicd-2': {
+          layer: 'Zone 04 · CI/CD Stage 2', title: '2. Package (ACR + efbundles)', icon: 'box', tone: 'cream',
+          plain: 'Builds hardened non-root Linux containers, static Vite assets, and 7 independent EF Core migration bundles on main/release tags.',
+          io: ['Main / Release Tag', 'Immutable ACR Artifacts'],
+          specs: [
+            'Multi-stage non-root Docker build pushed to Azure Container Registry (ACR)',
+            'Vite production build with VITE_USE_MOCKS=false',
+            '7 per-module EF Core efbundle executables + Trivy container scan + SBOM'
+          ]
+        },
+        'cicd-3': {
+          layer: 'Zone 04 · CI/CD Stage 3', title: '3. Deploy Staging', icon: 'server', tone: 'peach',
+          plain: 'Applies all 7 schema migrations in dependency order, deploys Staging containers, and runs live end-to-end Playwright verification.',
+          io: ['ACR Artifacts', 'Verified Staging Env'],
+          specs: [
+            'Migration order: identity → workspace → catalog → ai → delivery → audit → sysops',
+            'Probes /health/ready + executes live Playwright E2E suite against Staging',
+            'Optional OpenAPI 3.0 import into Staging Azure API Management'
+          ]
+        },
+        'cicd-4': {
+          layer: 'Zone 04 · CI/CD Stage 4', title: '4. Deploy Production', icon: 'shieldCheck', tone: 'mint',
+          plain: 'Manual-approval production rollout protected by an automated pre-deploy ZSTD .bak snapshot and zero-downtime rolling swap.',
+          io: ['Manual Approval', 'Live Production Swap'],
+          specs: [
+            'Triggers automated pre-deploy ZSTD (LEVEL=LOW) .bak snapshot before migrations',
+            'Applies backward-compatible expand-and-contract efbundles',
+            'Rolling/revision container swap + /health/ready + Delivery alias smoke test'
+          ]
+        },
+        'sec-auth': {
+          layer: 'Zone 05 · Security', title: 'Auth & Endpoint Hardening', icon: 'lock', tone: 'red',
+          plain: 'Defense-in-depth across sessions, XML/SVG parsing, Excel formulas, webhook SSRF, and SQL backup file paths.',
+          io: ['Threat Surface', 'Hardened Controls'],
+          specs: [
+            'In-memory JWT + rotating HttpOnly SameSite=Strict cookie + FamilyId reuse kill-switch',
+            'XXE-safe SVG parsing (DtdProcessing.Prohibit) + HtmlSanitizer + browser DOMPurify',
+            'ClosedXML XLDataType.Text formula safety + Webhook SSRF allowlist + .bak regex guard'
+          ]
+        },
+        'sec-test': {
+          layer: 'Zone 05 · Quality', title: '5-Suite Testing Pyramid', icon: 'checkCircle', tone: 'sky',
+          plain: 'Comprehensive automated test coverage across .NET architecture rules, unit logic, real SQL Server 2025 containers, and browser E2E flows.',
+          io: ['3 .NET + 2 FE Suites', 'Deterministic Verification'],
+          specs: [
+            'Backend: NetArchTest ArchitectureTests, xUnit/NSubstitute/Shouldly UnitTests, Testcontainers SQL 2025 IntegrationTests',
+            'Fake IChatClient tests verify [Tn] repair retry & QA gating with zero cloud AI spend',
+            'Frontend: Vitest + RTL + MSW + Playwright 4 core clickable flows (desktop + 390px + Dark)'
+          ]
+        },
+        'sec-obs': {
+          layer: 'Zone 05 · Operations', title: 'Telemetry & 3-Tier Rollback', icon: 'activity', tone: 'mint',
+          plain: 'Real-time OpenTelemetry alerting paired with fast recovery across code, content releases, and full database state.',
+          io: ['Production Signals', 'Alerts & Fast Recovery'],
+          specs: [
+            'Alerts: Delivery p95/304 ratio, AI 429/5xx/retry spikes, login lockouts, .bak >26h/8d',
+            'Tier 1 (Code): Swap back to previous ACR image tag',
+            'Tier 2 (Content): 1-click Active Production alias flip to prod-v(N-1) with reason',
+            'Tier 3 (Data): Audited SQL Server ZSTD .bak restore'
+          ]
+        }
+      };
+
+      // =========================================================================
+      // 4. SVG BUILDER (EXPLICIT RESOLVED HEX COLORS — ZERO CSS VAR())
+      // =========================================================================
+      function buildOverallSvg(theme, flowOn, selectedId, forExport) {
+        const P = PALETTES[theme];
+
+        function toneColors(tone) {
+          switch (tone) {
+            case 'sky':   return { bg: P.skyBg, border: P.skyBorder, accent: P.skyText, pillBg: P.surface };
+            case 'mint':  return { bg: P.mintBg, border: P.mintBorder, accent: P.mintText, pillBg: P.surface };
+            case 'red':   return { bg: P.redSoft, border: P.redBorder, accent: P.redText, pillBg: P.surface };
+            case 'peach': return { bg: P.peachBg, border: P.peachBorder, accent: P.peachText, pillBg: P.surface };
+            case 'cream': return { bg: P.creamBg, border: P.creamBorder, accent: P.creamText, pillBg: P.surface };
+            default:      return { bg: P.surface, border: P.border, accent: P.text, pillBg: P.well };
+          }
+        }
+
+        function pictorialCard(id, x, y, w, h, tone, iconName, title, sub, pillText, extraOpts = {}) {
+          const C = toneColors(tone);
+          const isSel = !forExport && selectedId === id;
+          const dashed = extraOpts.dashed ? 'stroke-dasharray="6 4"' : '';
+          const iconPath = ICONS[iconName] || ICONS.layers;
+          const pillW = pillText ? Math.min(w - 28, Math.max(82, pillText.length * 6.0 + 20)) : 0;
+
+          return `
+            <g class="arch-node${isSel ? ' is-selected' : ''}" data-spec-id="${id}" transform="translate(${x}, ${y})">
+              ${!forExport ? `<rect class="node-ring" x="-3" y="-3" width="${w + 6}" height="${h + 6}" rx="17" fill="none" stroke="${P.red}" stroke-width="2.5"/>` : ''}
+              <rect x="0" y="0" width="${w}" height="${h}" rx="14" fill="${C.bg}" stroke="${C.border}" stroke-width="1.4" ${dashed} filter="url(#softShadow)"/>
+              <rect x="14" y="14" width="38" height="38" rx="11" fill="${C.pillBg}" stroke="${C.border}" stroke-width="1"/>
+              <g transform="translate(23, 23) scale(0.84)" fill="none" stroke="${C.accent}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${iconPath}</g>
+              <text x="62" y="31" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="800" fill="${P.text}">${esc(title)}</text>
+              <text x="62" y="49" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.8" font-weight="500" fill="${P.secondary}">${esc(sub)}</text>
+              ${pillText ? `
+                <rect x="14" y="${h - 32}" width="${pillW}" height="21" rx="10.5" fill="${C.pillBg}" stroke="${C.border}" stroke-width="1"/>
+                <text x="${14 + pillW / 2}" y="${h - 18}" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="600" fill="${C.accent}">${esc(pillText)}</text>
+              ` : ''}
+            </g>
+          `;
+        }
+
+        function moduleMiniCard(id, x, y, w, h, barColor, schemaTag, iconName, title, sub, isDashed = false) {
+          const isSel = !forExport && selectedId === id;
+          const iconPath = ICONS[iconName] || ICONS.layers;
+          const bg = isDashed ? P.well : P.surface;
+          const stroke = isDashed ? P.borderStrong : P.border;
+          const dashAttr = isDashed ? 'stroke-dasharray="5 4"' : '';
+
+          return `
+            <g class="arch-node${isSel ? ' is-selected' : ''}" data-spec-id="${id}" transform="translate(${x}, ${y})">
+              ${!forExport ? `<rect class="node-ring" x="-3" y="-3" width="${w + 6}" height="${h + 6}" rx="15" fill="none" stroke="${P.red}" stroke-width="2.5"/>` : ''}
+              <rect x="0" y="0" width="${w}" height="${h}" rx="12" fill="${bg}" stroke="${stroke}" stroke-width="1.25" ${dashAttr} filter="url(#softShadow)"/>
+              ${!isDashed ? `<rect x="0" y="0" width="${w}" height="4.5" rx="2.25" fill="${barColor}"/>` : ''}
+              <rect x="12" y="16" width="32" height="32" rx="9" fill="${P.well}" stroke="${P.border}" stroke-width="1"/>
+              <g transform="translate(19.5, 23.5) scale(0.70)" fill="none" stroke="${barColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${iconPath}</g>
+              <text x="52" y="30" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="${P.text}">${esc(title)}</text>
+              <text x="52" y="46" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="500" fill="${P.secondary}">${esc(sub)}</text>
+              ${schemaTag ? `<text x="12" y="${h - 10}" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="600" fill="${barColor}">${esc(schemaTag)}</text>` : ''}
+            </g>
+          `;
+        }
+
+        function connector(d, color, marker, opts = {}) {
+          const dash = opts.dashed ? 'stroke-dasharray="6 4"' : '';
+          const sw = opts.width || 2;
+          const dot = flowOn && !forExport ? `
+            <circle r="3.8" fill="${color}" stroke="${P.surface}" stroke-width="1.3">
+              <animateMotion dur="${opts.dur || '2.6s'}" repeatCount="indefinite" path="${d}"/>
+            </circle>
+          ` : '';
+          const pillW = opts.label ? Math.max(54, opts.label.length * 6.0 + 16) : 0;
+          const labelSvg = opts.label ? `
+            <rect x="${opts.lx - pillW / 2}" y="${opts.ly - 10}" width="${pillW}" height="19" rx="9.5" fill="${P.surface}" stroke="${P.border}" stroke-width="1"/>
+            <text x="${opts.lx}" y="${opts.ly + 3}" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.2" font-weight="600" fill="${color}">${esc(opts.label)}</text>
+          ` : '';
+          return `
+            <g>
+              <path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}" ${dash} stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${marker})"/>
+              ${dot}
+              ${labelSvg}
+            </g>
+          `;
+        }
+
+        // Schema pills inside SQL Server 2025
+        const sqlSchemas = [
+          { t: '[identity]', c: P.skyText, bg: P.skyBg },
+          { t: '[workspace]', c: P.mintText, bg: P.mintBg },
+          { t: '[catalog]', c: P.redText, bg: P.redSoft },
+          { t: '[ai]', c: P.redText, bg: P.redSoft },
+          { t: '[delivery]', c: P.mintText, bg: P.mintBg },
+          { t: '[audit]', c: P.peachText, bg: P.peachBg },
+          { t: '[sysops]', c: P.creamText, bg: P.creamBg }
+        ];
+        let sx = 14, sy = 74;
+        const sqlPillsSvg = sqlSchemas.map(sc => {
+          const pw = sc.t.length * 6.5 + 16;
+          if (sx + pw > 370) { sx = 14; sy += 27; }
+          const out = `
+            <rect x="${sx}" y="${sy}" width="${pw}" height="21" rx="10.5" fill="${sc.bg}" stroke="${P.border}" stroke-width="0.9"/>
+            <text x="${sx + pw / 2}" y="${sy + 14}" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="600" fill="${sc.c}">${sc.t}</text>
+          `;
+          sx += pw + 6;
+          return out;
+        }).join('');
+
+        // 5 AI Pipeline Step Boxes (x=462..1358, y=546, w=160, h=68, gap=24)
+        const aiSteps = [
+          { n: '1. Exact TM', s: '$0 SHA-256 Hit', i: 'zap' },
+          { n: '2. Aho-Corasick', s: 'Glossary Terms', i: 'fileText' },
+          { n: '3. ⟦Tn⟧ Masking', s: 'π, λ, Ω, Δ, {var}', i: 'lock' },
+          { n: '4. LLM + 1 Retry', s: 'Temp = 0 Repair', i: 'sparkles' },
+          { n: '5. Rule QA Gate', s: 'LQA Review Queue', i: 'shieldCheck' }
+        ];
+        const aiStepsSvg = aiSteps.map((st, idx) => {
+          const bx = 462 + idx * 184;
+          const arr = idx < 4 ? `<path d="M ${bx + 160} 580 L ${bx + 181} 580" fill="none" stroke="${P.lineRed}" stroke-width="1.8" marker-end="url(#arrRed)"/>` : '';
+          return `
+            <rect x="${bx}" y="546" width="160" height="68" rx="12" fill="${P.surface}" stroke="${P.redBorder}" stroke-width="1.25"/>
+            <g transform="translate(${bx + 12}, 559) scale(0.70)" fill="none" stroke="${P.redText}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[st.i]}</g>
+            <text x="${bx + 36}" y="573" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="${P.text}">${esc(st.n)}</text>
+            <text x="${bx + 14}" y="598" font-family="'JetBrains Mono', monospace" font-size="9.4" font-weight="600" fill="${P.secondary}">${esc(st.s)}</text>
+            ${arr}
+          `;
+        }).join('');
+
+        // 4 CI/CD Stage Cards (Zone 04: x=56..950, y=946, w=204, h=102, gap=26)
+        const cicdStages = [
+          { id: 'cicd-1', title: '1. Validate & Test', sub: 'PR Gate · Testcontainers', pill: 'Arch · Unit · E2E', tone: 'sky', icon: 'checkCircle' },
+          { id: 'cicd-2', title: '2. Package (ACR)', sub: 'Non-Root Docker', pill: '7 efbundles · Trivy', tone: 'cream', icon: 'box' },
+          { id: 'cicd-3', title: '3. Deploy Staging', sub: '7 Schema Migrations', pill: '/health/ready · E2E', tone: 'peach', icon: 'server' },
+          { id: 'cicd-4', title: '4. Deploy Prod', sub: 'Manual Approval Gate', pill: 'Pre-ZSTD .bak · Swap', tone: 'mint', icon: 'shieldCheck' }
+        ];
+        const cicdSvg = cicdStages.map((st, idx) => {
+          const cx = 56 + idx * 230;
+          const arr = idx < 3 ? `<path d="M ${cx + 204} 997 L ${cx + 226} 997" fill="none" stroke="${P.lineDark}" stroke-width="1.8" marker-end="url(#arrDark)"/>` : '';
+          return pictorialCard(st.id, cx, 946, 204, 102, st.tone, st.icon, st.title, st.sub, st.pill) + arr;
+        }).join('');
+
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1140" width="1920" height="1140" role="img" aria-label="ContentDesk CMS Overall System Architecture">
+          <defs>
+            <filter id="softShadow" x="-6%" y="-6%" width="112%" height="118%">
+              <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity="${P.shadowOpacity}"/>
+            </filter>
+            <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${P.lineDark}"/></marker>
+            <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${P.lineRed}"/></marker>
+            <marker id="arrMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${P.lineMint}"/></marker>
+            <marker id="arrPeach" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${P.linePeach}"/></marker>
+            <marker id="arrSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${P.lineSky}"/></marker>
+          </defs>
+
+          <!-- Canvas Background -->
+          <rect x="0" y="0" width="1920" height="1140" fill="${P.canvas}"/>
+
+          <!-- =============================================================== -->
+          <!-- HEADER BAND (y=20..92)                                          -->
+          <!-- =============================================================== -->
+          <rect x="36" y="24" width="52" height="52" rx="14" fill="${P.red}"/>
+          <g transform="translate(50, 38)" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICONS.layers}</g>
+          <text x="104" y="50" font-family="'Plus Jakarta Sans', sans-serif" font-size="25" font-weight="800" fill="${P.text}" letter-spacing="-0.4">ContentDesk CMS — Overall System Architecture</text>
+          <text x="104" y="72" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="500" fill="${P.secondary}">Unified Headless CMS &amp; AI Localization Hub (@in.abb.com) · Click any card for full technical specs</text>
+
+          <!-- Right Tech Badges -->
+          <g transform="translate(1206, 36)">
+            <rect x="0" y="0" width="154" height="32" rx="16" fill="${P.skyBg}" stroke="${P.skyBorder}" stroke-width="1.2"/>
+            <text x="77" y="20" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="${P.skyText}">React 19 + Vite 8</text>
+            <rect x="164" y="0" width="156" height="32" rx="16" fill="${P.redSoft}" stroke="${P.redBorder}" stroke-width="1.2"/>
+            <text x="242" y="20" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="${P.redText}">.NET 10 · 38 Projects</text>
+            <rect x="330" y="0" width="144" height="32" rx="16" fill="${P.mintBg}" stroke="${P.mintBorder}" stroke-width="1.2"/>
+            <text x="402" y="20" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="${P.mintText}">SQL Server 2025</text>
+            <rect x="484" y="0" width="194" height="32" rx="16" fill="${P.neutralPill}" stroke="${P.border}" stroke-width="1.2"/>
+            <text x="581" y="20" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="700" fill="${P.neutralText}">Docker + Azure DevOps</text>
+          </g>
+
+          <!-- =============================================================== -->
+          <!-- ZONE 01: CLIENTS, EDGE & CONSUMERS (x=36, y=112, w=320, h=770)  -->
+          <!-- =============================================================== -->
+          <rect x="36" y="112" width="320" height="770" rx="20" fill="${P.surface}" fill-opacity="0.48" stroke="${P.zoneStroke}" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <text x="54" y="135" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" fill="${P.muted}" letter-spacing="0.8">01 · CLIENTS, EDGE &amp; CONSUMERS</text>
+
+          ${pictorialCard('users', 54, 148, 284, 104, 'sky', 'users', 'Internal Users', '@in.abb.com · 6 Roles', 'DB Auth Only · 0 SSO')}
+          ${pictorialCard('spa', 54, 282, 284, 112, 'neutral', 'monitor', 'React 19 SPA', 'Vite 8 · Tailwind v4 · pnpm', '16 Screens · MSW Mock-First')}
+          ${pictorialCard('nginx', 54, 424, 284, 104, 'neutral', 'server', 'Nginx / Ingress', 'Same-Origin Reverse Proxy', '/api/* · SameSite=Strict')}
+          ${pictorialCard('consumers', 54, 584, 284, 112, 'mint', 'globe', 'Consuming Apps', 'Zelda · GoSelect · Servo', 'Alias API · ETag 304')}
+          ${pictorialCard('apim', 54, 728, 284, 108, 'sky', 'gateway', 'Azure APIM', 'API Management Gateway', 'OpenAPI 3.0 · Rate Limits')}
+
+          <!-- =============================================================== -->
+          <!-- ZONE 02: CONTENTDESK.HOST (x=424, y=112, w=972, h=770)          -->
+          <!-- =============================================================== -->
+          <rect x="424" y="112" width="972" height="770" rx="22" fill="${P.surface}" fill-opacity="0.62" stroke="${P.redBorder}" stroke-width="2" stroke-dasharray="7 5"/>
+          <rect x="466" y="112" width="144" height="4" rx="2" fill="${P.red}"/>
+          <text x="446" y="138" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="800" fill="${P.redText}" letter-spacing="0.7">02 · CONTENTDESK.HOST — .NET 10 MODULAR MONOLITH (DOCKER / LINUX NON-ROOT)</text>
+          <g transform="translate(1098, 121)">
+            <rect x="0" y="0" width="84" height="22" rx="11" fill="${P.redSoft}" stroke="${P.redBorder}" stroke-width="1"/>
+            <text x="42" y="14.5" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.5" font-weight="700" fill="${P.redText}">38 Projects</text>
+            <rect x="92" y="0" width="52" height="22" rx="11" fill="${P.neutralPill}" stroke="${P.border}" stroke-width="1"/>
+            <text x="118" y="14.5" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="600" fill="${P.neutralText}">CPM</text>
+            <rect x="152" y="0" width="124" height="22" rx="11" fill="${P.surface}" stroke="${P.border}" stroke-width="1"/>
+            <text x="214" y="14.5" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.5" font-weight="700" fill="${P.text}">Zero-License CQRS</text>
+          </g>
+
+          <!-- Band A: Common Foundation (x=446, y=154, w=928, h=92) -->
+          <g class="arch-node${!forExport && selectedId === 'common' ? ' is-selected' : ''}" data-spec-id="common">
+            ${!forExport ? `<rect class="node-ring" x="443" y="151" width="934" height="98" rx="17" fill="none" stroke="${P.red}" stroke-width="2.5"/>` : ''}
+            <rect x="446" y="154" width="928" height="92" rx="14" fill="${P.well}" stroke="${P.border}" stroke-width="1.2"/>
+            ${[
+              { t: 'Common.API', s: 'Minimal IEndpoint', i: 'globe' },
+              { t: 'Common.Application', s: 'Custom CQRS', i: 'zap' },
+              { t: 'Common.Domain', s: 'Result<T> · IDs', i: 'shieldCheck' },
+              { t: 'Common.Infra', s: 'HybridCache · Time', i: 'layers' }
+            ].map((c, idx) => {
+              const cx = 458 + idx * 230;
+              return `
+                <rect x="${cx}" y="164" width="214" height="46" rx="10" fill="${P.surface}" stroke="${P.border}" stroke-width="1"/>
+                <g transform="translate(${cx + 12}, 178) scale(0.70)" fill="none" stroke="${P.secondary}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICONS[c.i]}</g>
+                <text x="${cx + 38}" y="185" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="${P.text}">${esc(c.t)}</text>
+                <text x="${cx + 38}" y="201" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.8" font-weight="500" fill="${P.secondary}">${esc(c.s)}</text>
+              `;
+            }).join('')}
+            <text x="910" y="233" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.8" font-weight="600" fill="${P.secondary}">Pipeline:  Logging  →  ScopeAuth  →  FluentValidation  →  Sealed Handler  →  Result&lt;T&gt;</text>
+          </g>
+
+          <!-- Band B: 7 Isolated Business Modules (x=446, y=268, w=928, h=212) -->
+          <rect x="446" y="268" width="928" height="212" rx="14" fill="${P.well}" stroke="${P.border}" stroke-width="1.2"/>
+          ${moduleMiniCard('mod-identity',  456, 282, 216, 84, P.skyText,   '[identity]',  'key',         'IdentityAccess',   'Auth · 6 Roles · Scopes')}
+          ${moduleMiniCard('mod-workspace', 686, 282, 216, 84, P.mintText,  '[workspace]', 'folder',      'Workspace',        'Projects · Envs · Alias')}
+          ${moduleMiniCard('mod-catalog',   916, 282, 216, 84, P.red,       '[catalog]',   'fileText',    'ContentCatalog',   'StaticText · SVGs · Excel')}
+          ${moduleMiniCard('mod-audit',    1146, 282, 216, 84, P.peachText, '[audit]',     'history',     'ActivityAudit',    'SHA-256 Chain · Diffs')}
+
+          ${moduleMiniCard('mod-delivery',  456, 382, 216, 84, P.mintText,  '[delivery]',  'send',        'Delivery',         'Alias API · Exports · Hooks')}
+          ${moduleMiniCard('mod-sysops',    686, 382, 216, 84, P.creamText, '[sysops]',    'hardDrive',   'SystemOperations', 'ZSTD .bak · Jobs · DP Keys')}
+          ${moduleMiniCard('mod-ai',        916, 382, 216, 84, P.red,       '[ai]',        'sparkles',    'LocalizationAi',   'Admin AI · Glossary · LQA')}
+          ${moduleMiniCard('mod-boundary', 1146, 382, 216, 84, P.secondary, 'NetArchTest', 'shieldCheck', 'Boundary Guard',   '*.PublicApi Only · CPM', true)}
+
+          <!-- Band C: 5-Stage Deterministic AI Pipeline (x=446, y=504, w=928, h=136) -->
+          <g class="arch-node${!forExport && selectedId === 'ai-pipeline' ? ' is-selected' : ''}" data-spec-id="ai-pipeline">
+            ${!forExport ? `<rect class="node-ring" x="443" y="501" width="934" height="142" rx="17" fill="none" stroke="${P.red}" stroke-width="2.5"/>` : ''}
+            <rect x="446" y="504" width="928" height="136" rx="14" fill="${P.redSoft}" stroke="${P.redBorder}" stroke-width="1.4" filter="url(#softShadow)"/>
+            <text x="462" y="528" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" fill="${P.redText}" letter-spacing="0.6">5-STAGE DETERMINISTIC AI &amp; RULE QA PIPELINE  (STATICTEXT ONLY · ZERO AI ON SVGs)</text>
+            <rect x="1186" y="512" width="172" height="22" rx="11" fill="${P.surface}" stroke="${P.redBorder}" stroke-width="1"/>
+            <text x="1272" y="526.5" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.5" font-weight="700" fill="${P.redText}">Mandatory Human LQA</text>
+            ${aiStepsSvg}
+          </g>
+
+          <!-- Band D: In-Process Runtime Services (x=446, y=664, w=928, h=116) -->
+          ${pictorialCard('hybridcache', 446, 664, 296, 116, 'sky',   'zap',   'HybridCache (L1)',      'In-Memory · 8–16 MB',    'RemoveByTagAsync')}
+          ${pictorialCard('scheduler',   762, 664, 296, 116, 'cream', 'clock', 'Backup Scheduler',      'Daily/Weekly ZSTD .bak', 'sp_getapplock Safe')}
+          ${pictorialCard('workers',    1078, 664, 296, 116, 'peach', 'cpu',   'Channel<Guid> Workers', 'Clone · Batch AI · Hooks', 'No RabbitMQ in v1')}
+
+          <!-- Band E: Hosting & Telemetry Strip (x=446, y=820, w=928, h=46) -->
+          <g class="arch-node${!forExport && selectedId === 'telemetry' ? ' is-selected' : ''}" data-spec-id="telemetry">
+            ${!forExport ? `<rect class="node-ring" x="443" y="817" width="934" height="52" rx="15" fill="none" stroke="${P.red}" stroke-width="2.5"/>` : ''}
+            <rect x="446" y="820" width="928" height="46" rx="12" fill="${P.well}" stroke="${P.border}" stroke-width="1.2"/>
+            <text x="910" y="847" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" fill="${P.secondary}">.NET Aspire (AppHost + ServiceDefaults)  ·  OpenTelemetry (TraceId + CorrelationId)  ·  /health/live &amp; /health/ready  ·  Key Vault / user-secrets</text>
+          </g>
+
+          <!-- =============================================================== -->
+          <!-- ZONE 03: DATA, STORAGE & INTEGRATIONS (x=1464, y=112, w=420)    -->
+          <!-- =============================================================== -->
+          <rect x="1464" y="112" width="420" height="770" rx="20" fill="${P.surface}" fill-opacity="0.48" stroke="${P.zoneStroke}" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <text x="1482" y="135" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" fill="${P.muted}" letter-spacing="0.8">03 · DATA, STORAGE &amp; INTEGRATIONS</text>
+
+          <!-- Card 3A: SQL Server 2025 (x=1482, y=148, w=384, h=196) -->
+          <g class="arch-node${!forExport && selectedId === 'sql' ? ' is-selected' : ''}" data-spec-id="sql" transform="translate(1482, 148)">
+            ${!forExport ? `<rect class="node-ring" x="-3" y="-3" width="390" height="202" rx="17" fill="none" stroke="${P.red}" stroke-width="2.5"/>` : ''}
+            <rect x="0" y="0" width="384" height="196" rx="14" fill="${P.surface}" stroke="${P.mintBorder}" stroke-width="1.5" filter="url(#softShadow)"/>
+            <rect x="0" y="0" width="384" height="5" rx="2.5" fill="${P.mintText}"/>
+            <rect x="14" y="18" width="38" height="38" rx="11" fill="${P.mintBg}" stroke="${P.mintBorder}" stroke-width="1"/>
+            <g transform="translate(23, 27) scale(0.84)" fill="none" stroke="${P.mintText}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICONS.database}</g>
+            <text x="62" y="34" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="800" fill="${P.text}">SQL Server 2025</text>
+            <text x="62" y="52" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.8" font-weight="500" fill="${P.secondary}">ContentDeskDb · Compat 170 · RCSI + ADR</text>
+            ${sqlPillsSvg}
+            <rect x="14" y="156" width="356" height="24" rx="12" fill="${P.well}" stroke="${P.border}" stroke-width="1"/>
+            <text x="192" y="171.5" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.4" font-weight="600" fill="${P.mintText}">Inline NVARCHAR(MAX) SVGs · Native JSON</text>
+          </g>
+
+          ${pictorialCard('bak-vol',     1482, 376, 384,  96, 'cream', 'hardDrive', 'Shared .bak Volume',        '/var/backups/contentdesk',            'ZSTD LOW · Auto-Pruned')}
+          ${pictorialCard('ai-provider', 1482, 514, 384, 116, 'red',   'sparkles',  'Admin-Locked AI Provider',  'Single Central Config · 0 Selector',  'Azure OpenAI / OllamaSharp')}
+          ${pictorialCard('webhooks',    1482, 664, 384, 100, 'peach', 'webhook',   'Outbound Webhooks',         'HMAC-SHA256 · SSRF Allowlist',        'HTTPS · No Auto-Redirect')}
+          ${pictorialCard('redis',       1482, 792, 384,  74, 'sky',   'layers',    'Future Redis / Valkey (L2)','Optional v2 Multi-Replica L2',        '', { dashed: true })}
+
+          <!-- =============================================================== -->
+          <!-- MATHEMATICALLY VERIFIED NON-CROSSING ORTHOGONAL CONNECTORS      -->
+          <!-- =============================================================== -->
+          <!-- Zone 01 Internal Vertical Connectors -->
+          ${connector('M 196 252 L 196 278', P.lineDark, 'arrDark')}
+          ${connector('M 196 394 L 196 420', P.lineDark, 'arrDark')}
+          ${connector('M 196 696 L 196 724', P.lineMint, 'arrMint')}
+
+          <!-- Left Gutter: TWO SEPARATE NON-CROSSING LANES (x=376 & x=402) -->
+          ${connector('M 338 476 L 376 476 L 376 200 L 442 200', P.lineDark, 'arrDark', { label: 'HTTPS /api/v1', lx: 376, ly: 338 })}
+          ${connector('M 338 782 L 402 782 L 402 424 L 452 424', P.lineMint, 'arrMint', { label: 'Bearer Token', lx: 402, ly: 603 })}
+
+          <!-- Zone 02 Internal Vertical Connectors -->
+          ${connector('M 910 246 L 910 264', P.lineDark, 'arrDark')}
+          ${connector('M 1024 466 L 1024 500', P.lineRed, 'arrRed')}
+
+          <!-- Right Gutter: ZERO CROSSING BANDS (y=246..324, y=572, y=714, y=800..829) -->
+          ${connector('M 1374 324 L 1428 324 L 1428 246 L 1478 246', P.lineDark, 'arrDark', { label: 'EF Core 10', lx: 1428, ly: 285 })}
+          ${connector('M 1674 344 L 1674 372', P.lineMint, 'arrMint', { label: 'ZSTD .bak', lx: 1732, ly: 360 })}
+          ${connector('M 1374 572 L 1478 572', P.lineRed, 'arrRed', { label: 'IChatClient', lx: 1428, ly: 554 })}
+          ${connector('M 1374 714 L 1478 714', P.linePeach, 'arrPeach', { dashed: true, label: 'HMAC POST', lx: 1428, ly: 696 })}
+          ${connector('M 594 780 L 594 800 L 1428 800 L 1428 829 L 1478 829', P.lineSky, 'arrSky', { dashed: true, label: 'v2 L2', lx: 1428, ly: 846, dur: '3.6s' })}
+
+          <!-- =============================================================== -->
+          <!-- BOTTOM FOUNDATION ROW (y=902..1066)                             -->
+          <!-- =============================================================== -->
+          <!-- ZONE 04: CI/CD Pipeline -->
+          <rect x="36" y="902" width="936" height="164" rx="18" fill="${P.surface}" stroke="${P.border}" stroke-width="1.3" filter="url(#softShadow)"/>
+          <text x="56" y="928" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" fill="${P.muted}" letter-spacing="0.8">04 · AZURE DEVOPS CI/CD PIPELINE  (azure-pipelines.yml)</text>
+          ${cicdSvg}
+
+          <!-- ZONE 05: Security, Testing & Observability -->
+          <rect x="992" y="902" width="892" height="164" rx="18" fill="${P.surface}" stroke="${P.border}" stroke-width="1.3" filter="url(#softShadow)"/>
+          <text x="1014" y="928" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" fill="${P.muted}" letter-spacing="0.8">05 · SECURITY, TESTING &amp; OBSERVABILITY BASELINE</text>
+          ${pictorialCard('sec-auth', 1014, 946, 270, 102, 'red',  'lock',        'Auth & Hardening',    'Rotating Cookie · XXE/SSRF', 'FamilyId · Allowlist')}
+          ${pictorialCard('sec-test', 1303, 946, 270, 102, 'sky',  'checkCircle', 'Testing Pyramid',     '3 .NET + 2 Frontend Suites', 'Testcontainers · MSW')}
+          ${pictorialCard('sec-obs',  1592, 946, 270, 102, 'mint', 'activity',    'Telemetry & Rollback','OTel Alerts · 3-Tier Recovery', 'Alias & .bak Restore')}
+
+          <!-- =============================================================== -->
+          <!-- LEGEND BAR (x=36, y=1086, w=1848, h=38)                         -->
+          <!-- =============================================================== -->
+          <g transform="translate(36, 1086)">
+            <rect x="0" y="0" width="1848" height="38" rx="19" fill="${P.surface}" stroke="${P.border}" stroke-width="1.2"/>
+            <line x1="28" y1="19" x2="60" y2="19" stroke="${P.lineDark}" stroke-width="2.2"/>
+            <text x="70" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="${P.secondary}">Sync HTTPS / EF Core</text>
+
+            <line x1="216" y1="19" x2="248" y2="19" stroke="${P.lineRed}" stroke-width="2.2"/>
+            <text x="258" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="${P.secondary}">AI Pipeline / Governance</text>
+
+            <line x1="426" y1="19" x2="458" y2="19" stroke="${P.lineMint}" stroke-width="2.2"/>
+            <text x="468" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="${P.secondary}">Delivery API / ZSTD Storage</text>
+
+            <line x1="654" y1="19" x2="686" y2="19" stroke="${P.linePeach}" stroke-width="2.2" stroke-dasharray="5 4"/>
+            <text x="696" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="${P.secondary}">Async Queue / Webhooks</text>
+
+            <line x1="876" y1="19" x2="908" y2="19" stroke="${P.lineSky}" stroke-width="2.2" stroke-dasharray="5 4"/>
+            <text x="918" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="${P.secondary}">Future Redis L2 Slot</text>
+
+            <text x="1820" y="23" text-anchor="end" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="${P.muted}">Click any block to inspect detailed specs · Pan &amp; Zoom enabled</text>
+          </g>
+        </svg>`;
+      }
+
+      // =========================================================================
+      // 5. STATE, DOM & INTERACTION WIRING
+      // =========================================================================
+      const viewport = document.getElementById('viewport');
+      const svgTransform = document.getElementById('svg-transform');
+      const svgMount = document.getElementById('svg-mount');
+      const zoomInBtn = document.getElementById('zoom-in');
+      const zoomOutBtn = document.getElementById('zoom-out');
+      const zoomResetBtn = document.getElementById('zoom-reset');
+      const zoomFitBtn = document.getElementById('zoom-fit');
+      const flowToggle = document.getElementById('flow-toggle');
+      const flowLabel = document.getElementById('flow-label');
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const themeLabel = document.getElementById('theme-label');
+      const downloadSvgBtn = document.getElementById('download-svg');
+      const exportPngBtn = document.getElementById('export-png');
+      const exportPngLabel = document.getElementById('export-png-label');
+      const inspectorToggle = document.getElementById('inspector-toggle');
+      const inspectorDrawer = document.getElementById('inspector-drawer');
+      const inspClose = document.getElementById('insp-close');
+      const inspIconBox = document.getElementById('insp-icon-box');
+      const inspLayer = document.getElementById('insp-layer');
+      const inspTitle = document.getElementById('insp-title');
+      const inspBody = document.getElementById('insp-body');
+      const toastStack = document.getElementById('toast-stack');
+
+      let currentTheme = 'light';
+      let flowOn = true;
+      let selectedId = null;
+      let scale = 1;
+      let panX = 0;
+      let panY = 0;
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+
+      function showToast(message) {
+        const card = document.createElement('div');
+        card.className = 'toast-card';
+        card.innerHTML = `<span style="width:9px;height:9px;border-radius:9999px;background:var(--mint-text);flex-shrink:0;"></span><span class="text-xs font-semibold">${esc(message)}</span>`;
+        toastStack.appendChild(card);
+        setTimeout(() => {
+          card.style.opacity = '0';
+          card.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => card.remove(), 220);
+        }, 2800);
+      }
+
+      function renderDiagram() {
+        svgMount.innerHTML = buildOverallSvg(currentTheme, flowOn, selectedId, false);
+        svgMount.querySelectorAll('.arch-node').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openInspector(el.getAttribute('data-spec-id'));
+          });
+        });
+      }
+
+      function openInspector(id) {
+        const spec = SPECS[id];
+        if (!spec) return;
+        selectedId = id;
+        renderDiagram();
+
+        const P = PALETTES[currentTheme];
+        const toneMap = {
+          sky: [P.skyBg, P.skyBorder, P.skyText],
+          mint: [P.mintBg, P.mintBorder, P.mintText],
+          red: [P.redSoft, P.redBorder, P.redText],
+          peach: [P.peachBg, P.peachBorder, P.peachText],
+          cream: [P.creamBg, P.creamBorder, P.creamText],
+          neutral: [P.well, P.border, P.text]
+        };
+        const [bg, border, accent] = toneMap[spec.tone] || toneMap.neutral;
+
+        inspIconBox.style.background = bg;
+        inspIconBox.style.border = `1px solid ${border}`;
+        inspIconBox.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICONS[spec.icon] || ICONS.layers}</svg>`;
+        inspLayer.textContent = spec.layer;
+        inspLayer.style.color = accent;
+        inspTitle.textContent = spec.title;
+
+        const specLis = spec.specs.map(s => `<li class="font-mono-code text-[11px] leading-relaxed" style="color: var(--secondary);">${esc(s)}</li>`).join('');
+        inspBody.innerHTML = `
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider mb-1.5" style="color: var(--muted);">In Plain English</div>
+            <p class="text-xs leading-relaxed" style="color: var(--text);">${esc(spec.plain)}</p>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider mb-1.5" style="color: var(--muted);">Data Flow (In → Out)</div>
+            <div class="p-3 rounded-xl flex items-center justify-between gap-2" style="background: var(--subtle); border: 1px solid var(--border);">
+              <span class="font-semibold text-[11px]" style="color: var(--secondary);">${esc(spec.io[0])}</span>
+              <span class="font-bold text-xs" style="color: var(--red);">➔</span>
+              <span class="font-bold text-[11px]" style="color: var(--text);">${esc(spec.io[1])}</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider mb-1.5" style="color: var(--muted);">Full Technical Specification</div>
+            <ul class="list-disc pl-4 space-y-1.5 p-3 rounded-xl" style="background: var(--subtle); border: 1px solid var(--border);">
+              ${specLis}
+            </ul>
+          </div>
+        `;
+
+        inspectorDrawer.classList.remove('closed');
+        inspectorToggle.classList.add('btn-soft-active');
+        setTimeout(fitToViewport, 30);
+      }
+
+      inspectorToggle.addEventListener('click', () => {
+        const isClosed = inspectorDrawer.classList.toggle('closed');
+        inspectorToggle.classList.toggle('btn-soft-active', !isClosed);
+        if (!isClosed && !selectedId) openInspector('mod-catalog');
+        setTimeout(fitToViewport, 30);
+      });
+
+      inspClose.addEventListener('click', () => {
+        selectedId = null;
+        inspectorDrawer.classList.add('closed');
+        inspectorToggle.classList.remove('btn-soft-active');
+        renderDiagram();
+        setTimeout(fitToViewport, 30);
+      });
+
+      flowToggle.addEventListener('click', () => {
+        flowOn = !flowOn;
+        flowLabel.textContent = flowOn ? 'Flow: On' : 'Flow: Off';
+        flowToggle.classList.toggle('btn-soft-active', flowOn);
+        renderDiagram();
+      });
+
+      themeToggle.addEventListener('click', () => {
+        currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        themeIcon.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+        themeLabel.textContent = currentTheme === 'dark' ? 'Light Mode' : 'Soft Dark';
+        renderDiagram();
+        if (selectedId) openInspector(selectedId);
+      });
+
+      // Pan & Zoom
+      function updateTransform() {
+        svgTransform.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+        zoomResetBtn.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      function fitToViewport() {
+        const r = viewport.getBoundingClientRect();
+        const pad = 28;
+        const sx = (r.width - pad) / 1920;
+        const sy = (r.height - pad) / 1140;
+        scale = Math.max(0.24, Math.min(1.4, Math.min(sx, sy)));
+        panX = 0;
+        panY = 0;
+        updateTransform();
+      }
+
+      zoomInBtn.addEventListener('click', () => { scale = Math.min(2.4, scale + 0.12); updateTransform(); });
+      zoomOutBtn.addEventListener('click', () => { scale = Math.max(0.22, scale - 0.12); updateTransform(); });
+      zoomResetBtn.addEventListener('click', () => { scale = 1; panX = 0; panY = 0; updateTransform(); });
+      zoomFitBtn.addEventListener('click', fitToViewport);
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        scale = Math.max(0.22, Math.min(2.4, scale + (e.deltaY < 0 ? 0.08 : -0.08)));
+        updateTransform();
+      }, { passive: false });
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.arch-node')) return;
+        isDragging = true;
+        viewport.classList.add('dragging');
+        startX = e.clientX - panX;
+        startY = e.clientY - panY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        panX = e.clientX - startX;
+        panY = e.clientY - startY;
+        updateTransform();
+      });
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+        viewport.classList.remove('dragging');
+      });
+
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1 || e.target.closest('.arch-node')) return;
+        isDragging = true;
+        startX = e.touches[0].clientX - panX;
+        startY = e.touches[0].clientY - panY;
+      }, { passive: true });
+      viewport.addEventListener('touchmove', (e) => {
+        if (!isDragging || e.touches.length !== 1) return;
+        panX = e.touches[0].clientX - startX;
+        panY = e.touches[0].clientY - startY;
+        updateTransform();
+      }, { passive: true });
+      viewport.addEventListener('touchend', () => { isDragging = false; });
+
+      // =========================================================================
+      // 6. RESOLVED-HEX .SVG & 4K .PNG (3840 x 2280) EXPORTS
+      // =========================================================================
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      downloadSvgBtn.addEventListener('click', () => {
+        try {
+          const svgStr = '<?xml version="1.0" encoding="UTF-8"?>\n' + buildOverallSvg(currentTheme, false, null, true);
+          const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          const fname = `ContentDesk_CMS_Overall_Architecture_${currentTheme}.svg`;
+          triggerDownload(blob, fname);
+          showToast(`Exported resolved-hex SVG: ${fname}`);
+        } catch (err) {
+          console.error('SVG export error:', err);
+        }
+      });
+
+      exportPngBtn.addEventListener('click', () => {
+        const orig = exportPngLabel.textContent;
+        exportPngLabel.textContent = 'Rendering 4K...';
+        exportPngBtn.disabled = true;
+
+        try {
+          const svgStr = '<?xml version="1.0" encoding="UTF-8"?>\n' + buildOverallSvg(currentTheme, false, null, true);
+          const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+          const img = new Image();
+
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 3840;
+            canvas.height = 2280;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = PALETTES[currentTheme].canvas;
+            ctx.fillRect(0, 0, 3840, 2280);
+            ctx.drawImage(img, 0, 0, 3840, 2280);
+            URL.revokeObjectURL(url);
+
+            canvas.toBlob((pngBlob) => {
+              if (pngBlob) {
+                const fname = `ContentDesk_CMS_Overall_Architecture_4K_${currentTheme}.png`;
+                triggerDownload(pngBlob, fname);
+                showToast(`Exported 4K PNG: ${fname}`);
+              }
+              exportPngLabel.textContent = orig;
+              exportPngBtn.disabled = false;
+            }, 'image/png', 1.0);
+          };
+
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            exportPngLabel.textContent = orig;
+            exportPngBtn.disabled = false;
+          };
+
+          img.src = url;
+        } catch (err) {
+          console.error('PNG export error:', err);
+          exportPngLabel.textContent = orig;
+          exportPngBtn.disabled = false;
+        }
+      });
+
+      window.addEventListener('load', () => {
+        renderDiagram();
+        fitToViewport();
+      });
+      window.addEventListener('resize', fitToViewport);
+    })();
+  </script>
+</body>
+</html>

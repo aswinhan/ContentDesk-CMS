@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Modules.Common.Infrastructure\Modules.Common.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules.ActivityAudit.Domain\Modules.ActivityAudit.Domain.csproj" />
+    <ProjectReference Include="..\Modules.ActivityAudit.Features\Modules.ActivityAudit.Features.csproj" />
+    <ProjectReference Include="..\Modules.ActivityAudit.PublicApi\Modules.ActivityAudit.PublicApi.csproj" />
+  </ItemGroup>
+</Project>
+

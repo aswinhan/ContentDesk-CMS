@@ -1,0 +1,66 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/ContentDesk.AppHost/ContentDesk.AppHost.csproj" />
+    <Project Path="src/ContentDesk.Host/ContentDesk.Host.csproj" />
+    <Project Path="src/ContentDesk.ServiceDefaults/ContentDesk.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/src/Common/">
+    <Project Path="src/Common/Modules.Common.API/Modules.Common.API.csproj" />
+    <Project Path="src/Common/Modules.Common.Application/Modules.Common.Application.csproj" />
+    <Project Path="src/Common/Modules.Common.Domain/Modules.Common.Domain.csproj" />
+    <Project Path="src/Common/Modules.Common.Infrastructure/Modules.Common.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/ActivityAudit/">
+    <Project Path="src/Modules/ActivityAudit/Modules.ActivityAudit.Domain/Modules.ActivityAudit.Domain.csproj" />
+    <Project Path="src/Modules/ActivityAudit/Modules.ActivityAudit.Features/Modules.ActivityAudit.Features.csproj" />
+    <Project Path="src/Modules/ActivityAudit/Modules.ActivityAudit.Infrastructure/Modules.ActivityAudit.Infrastructure.csproj" />
+    <Project Path="src/Modules/ActivityAudit/Modules.ActivityAudit.PublicApi/Modules.ActivityAudit.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/ContentCatalog/">
+    <Project Path="src/Modules/ContentCatalog/Modules.ContentCatalog.Domain/Modules.ContentCatalog.Domain.csproj" />
+    <Project Path="src/Modules/ContentCatalog/Modules.ContentCatalog.Features/Modules.ContentCatalog.Features.csproj" />
+    <Project Path="src/Modules/ContentCatalog/Modules.ContentCatalog.Infrastructure/Modules.ContentCatalog.Infrastructure.csproj" />
+    <Project Path="src/Modules/ContentCatalog/Modules.ContentCatalog.PublicApi/Modules.ContentCatalog.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Delivery/">
+    <Project Path="src/Modules/Delivery/Modules.Delivery.Domain/Modules.Delivery.Domain.csproj" />
+    <Project Path="src/Modules/Delivery/Modules.Delivery.Features/Modules.Delivery.Features.csproj" />
+    <Project Path="src/Modules/Delivery/Modules.Delivery.Infrastructure/Modules.Delivery.Infrastructure.csproj" />
+    <Project Path="src/Modules/Delivery/Modules.Delivery.PublicApi/Modules.Delivery.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/IdentityAccess/">
+    <Project Path="src/Modules/IdentityAccess/Modules.IdentityAccess.Domain/Modules.IdentityAccess.Domain.csproj" />
+    <Project Path="src/Modules/IdentityAccess/Modules.IdentityAccess.Features/Modules.IdentityAccess.Features.csproj" />
+    <Project Path="src/Modules/IdentityAccess/Modules.IdentityAccess.Infrastructure/Modules.IdentityAccess.Infrastructure.csproj" />
+    <Project Path="src/Modules/IdentityAccess/Modules.IdentityAccess.PublicApi/Modules.IdentityAccess.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/LocalizationAi/">
+    <Project Path="src/Modules/LocalizationAi/Modules.LocalizationAi.Domain/Modules.LocalizationAi.Domain.csproj" />
+    <Project Path="src/Modules/LocalizationAi/Modules.LocalizationAi.Features/Modules.LocalizationAi.Features.csproj" />
+    <Project Path="src/Modules/LocalizationAi/Modules.LocalizationAi.Infrastructure/Modules.LocalizationAi.Infrastructure.csproj" />
+    <Project Path="src/Modules/LocalizationAi/Modules.LocalizationAi.PublicApi/Modules.LocalizationAi.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/SystemOperations/">
+    <Project Path="src/Modules/SystemOperations/Modules.SystemOperations.Domain/Modules.SystemOperations.Domain.csproj" />
+    <Project Path="src/Modules/SystemOperations/Modules.SystemOperations.Features/Modules.SystemOperations.Features.csproj" />
+    <Project Path="src/Modules/SystemOperations/Modules.SystemOperations.Infrastructure/Modules.SystemOperations.Infrastructure.csproj" />
+    <Project Path="src/Modules/SystemOperations/Modules.SystemOperations.PublicApi/Modules.SystemOperations.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Workspace/">
+    <Project Path="src/Modules/Workspace/Modules.Workspace.Domain/Modules.Workspace.Domain.csproj" />
+    <Project Path="src/Modules/Workspace/Modules.Workspace.Features/Modules.Workspace.Features.csproj" />
+    <Project Path="src/Modules/Workspace/Modules.Workspace.Infrastructure/Modules.Workspace.Infrastructure.csproj" />
+    <Project Path="src/Modules/Workspace/Modules.Workspace.PublicApi/Modules.Workspace.PublicApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ContentDesk.ArchitectureTests/ContentDesk.ArchitectureTests.csproj" />
+    <Project Path="tests/ContentDesk.IntegrationTests/ContentDesk.IntegrationTests.csproj" />
+    <Project Path="tests/ContentDesk.UnitTests/ContentDesk.UnitTests.csproj" />
+  </Folder>
+</Solution>

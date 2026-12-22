@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Modules.Common.Infrastructure\Modules.Common.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules.Delivery.Domain\Modules.Delivery.Domain.csproj" />
+    <ProjectReference Include="..\Modules.Delivery.Features\Modules.Delivery.Features.csproj" />
+    <ProjectReference Include="..\Modules.Delivery.PublicApi\Modules.Delivery.PublicApi.csproj" />
+    <ProjectReference Include="..\..\Workspace\Modules.Workspace.PublicApi\Modules.Workspace.PublicApi.csproj" />
+    <ProjectReference Include="..\..\ContentCatalog\Modules.ContentCatalog.PublicApi\Modules.ContentCatalog.PublicApi.csproj" />
+    <ProjectReference Include="..\..\ActivityAudit\Modules.ActivityAudit.PublicApi\Modules.ActivityAudit.PublicApi.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+  </ItemGroup>
+</Project>
+

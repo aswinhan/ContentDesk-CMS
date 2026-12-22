@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="CsvHelper" />
+    <PackageReference Include="HtmlSanitizer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Modules.Common.Infrastructure\Modules.Common.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules.ContentCatalog.Domain\Modules.ContentCatalog.Domain.csproj" />
+    <ProjectReference Include="..\Modules.ContentCatalog.Features\Modules.ContentCatalog.Features.csproj" />
+    <ProjectReference Include="..\Modules.ContentCatalog.PublicApi\Modules.ContentCatalog.PublicApi.csproj" />
+    <ProjectReference Include="..\..\Workspace\Modules.Workspace.PublicApi\Modules.Workspace.PublicApi.csproj" />
+    <ProjectReference Include="..\..\LocalizationAi\Modules.LocalizationAi.PublicApi\Modules.LocalizationAi.PublicApi.csproj" />
+    <ProjectReference Include="..\..\Delivery\Modules.Delivery.PublicApi\Modules.Delivery.PublicApi.csproj" />
+    <ProjectReference Include="..\..\ActivityAudit\Modules.ActivityAudit.PublicApi\Modules.ActivityAudit.PublicApi.csproj" />
+  </ItemGroup>
+</Project>

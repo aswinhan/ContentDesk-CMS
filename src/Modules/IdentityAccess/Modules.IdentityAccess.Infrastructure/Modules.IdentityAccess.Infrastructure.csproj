@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Common\Modules.Common.Infrastructure\Modules.Common.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules.IdentityAccess.Domain\Modules.IdentityAccess.Domain.csproj" />
+    <ProjectReference Include="..\Modules.IdentityAccess.Features\Modules.IdentityAccess.Features.csproj" />
+    <ProjectReference Include="..\Modules.IdentityAccess.PublicApi\Modules.IdentityAccess.PublicApi.csproj" />
+    <ProjectReference Include="..\..\ActivityAudit\Modules.ActivityAudit.PublicApi\Modules.ActivityAudit.PublicApi.csproj" />
+  </ItemGroup>
+</Project>

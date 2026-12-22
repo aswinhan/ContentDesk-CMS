@@ -1,0 +1,52 @@
+// System packages
+global using System;
+global using System.Collections.Frozen;
+global using System.Collections.Generic;
+global using System.IO;
+global using System.Linq;
+global using System.Net;
+global using System.Text;
+global using System.Text.Json.Nodes;
+global using System.Threading;
+global using System.Threading.Tasks;
+
+// Microsoft packages
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Logging.Abstractions;
+
+// 3rd-party packages
+global using ClosedXML.Excel;
+global using FluentValidation;
+global using NSubstitute;
+global using Shouldly;
+global using Xunit;
+
+// Internal packages
+global using Modules.ActivityAudit.Domain;
+global using Modules.ActivityAudit.Domain.Entities;
+global using Modules.Common.Application;
+global using Modules.Common.Application.Abstractions.Cqrs;
+global using Modules.Common.Application.Abstractions.Security;
+global using Modules.Common.Domain.Primitives;
+global using Modules.Common.Domain.Security;
+global using Modules.ContentCatalog.Domain.Entities;
+global using Modules.ContentCatalog.Domain.Services;
+global using Modules.ContentCatalog.Infrastructure.Services;
+global using Modules.Delivery.Domain.Entities;
+global using Modules.Delivery.Domain.Services;
+global using Modules.Delivery.Infrastructure.Services;
+global using Modules.IdentityAccess.Domain.Entities;
+global using Modules.IdentityAccess.Features.Auth.SignUp;
+global using Modules.LocalizationAi.Domain.Entities;
+global using Modules.LocalizationAi.Domain.Services;
+global using Modules.LocalizationAi.Infrastructure.Services;
+global using Modules.LocalizationAi.PublicApi;
+global using Modules.SystemOperations.Domain.Entities;
+global using Modules.SystemOperations.Domain.Services;
+
+global using Modules.Workspace.Domain.Entities;
+global using Modules.Workspace.Features.Abstractions;
+global using Modules.Workspace.Features.Environments;
+global using Modules.Workspace.Features.Locales;
+global using Modules.Workspace.Features.ProductionAlias;

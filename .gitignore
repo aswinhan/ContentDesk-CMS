@@ -1,0 +1,64 @@
+﻿# ==========================================
+# Visual Studio / VS Code / IDE Sessions
+# ==========================================
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# ==========================================
+# .NET Build, Cache & Test Artifacts
+# ==========================================
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+efbundle
+efbundle.exe
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ==========================================
+# Secrets, Env Overrides & SQL Backups
+# ==========================================
+secrets.json
+appsettings.*.local.json
+*.bak
+*.ldf
+*.mdf
+
+# ==========================================
+# Frontend (React / Vite / pnpm / Playwright)
+# ==========================================
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+.env.local
+.env.*.local
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+*.tsbuildinfo
+
+# ==========================================
+# OS Junk Files
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini

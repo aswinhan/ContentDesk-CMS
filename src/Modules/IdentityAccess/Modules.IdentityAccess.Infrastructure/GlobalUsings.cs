@@ -1,0 +1,44 @@
+﻿// System packages
+global using System;
+global using System.Collections.Frozen;
+global using System.Collections.Generic;
+global using System.Globalization;
+global using System.IdentityModel.Tokens.Jwt;
+global using System.Linq;
+global using System.Security.Claims;
+global using System.Security.Cryptography;
+global using System.Text;
+global using System.Threading;
+global using System.Threading.Tasks;
+
+// Microsoft packages
+global using Microsoft.AspNetCore.Authentication.JwtBearer;
+global using Microsoft.AspNetCore.Identity;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Microsoft.Extensions.Caching.Hybrid;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.DependencyInjection.Extensions;
+global using Microsoft.Extensions.Hosting;
+global using Microsoft.Extensions.Options;
+global using Microsoft.IdentityModel.Tokens;
+
+// 3rd-party packages
+global using FluentValidation;
+
+// Internal packages
+global using Modules.ActivityAudit.PublicApi;
+global using Modules.Common.API.Endpoints;
+global using Modules.Common.Application;
+global using Modules.Common.Application.Abstractions.Security;
+global using Modules.Common.Domain.Primitives;
+global using Modules.Common.Domain.Security;
+global using Modules.Common.Infrastructure.Persistence;
+global using Modules.IdentityAccess.Domain.Entities;
+global using Modules.IdentityAccess.Features;
+global using Modules.IdentityAccess.Features.Abstractions;
+global using Modules.IdentityAccess.Infrastructure.Persistence;
+global using Modules.IdentityAccess.Infrastructure.Security;
+global using Modules.IdentityAccess.Infrastructure.Services;
+global using Modules.IdentityAccess.PublicApi;

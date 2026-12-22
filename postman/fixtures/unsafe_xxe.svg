@@ -1,0 +1,7 @@
+<!DOCTYPE svg [
+  <!ENTITY xxe SYSTEM "file:///etc/passwd">
+]>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <script>alert('xss-blocked')</script>
+  <text x="10" y="24">&xxe;</text>
+</svg>
